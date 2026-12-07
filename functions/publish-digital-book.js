@@ -59,7 +59,7 @@ export async function onRequestOptions() {
 export async function onRequestPost({ request, env }) {
   try {
     const githubToken = env.AGU_GITHUB_TOKEN;
-    const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\\/$/, "");
+    const supabaseUrl = String(env.SUPABASE_URL || "").replace(/\/$/, "");
     const supabaseAnonKey = env.SUPABASE_ANON_KEY;
 
     if (!githubToken) return json({ error: "Cloudflare secret AGU_GITHUB_TOKEN is not configured." }, 500);
