@@ -99,7 +99,15 @@ export async function onRequestPost({ request, env }) {
 
     const owner = String(payload.owner || "abbaumara391").trim();
     const repo = String(payload.repo || "A-G-U-LIBRARY").trim();
-    const branch = String(env.AGU_BOOK_PUBLISH_BRANCH || "main").trim();
+    const branch = String(env.AGU_BOOK_PUBLISH_BRANCH || "").trim();
+
+    // Never silently publish a preview deployment to the production branch.
+    if (!branch) {
+      return json({ error: "AGU_BOOK_PUBLISH_BRANCH is not configured for this Cloudflare environment." }, 500);
+    }
+    if (!["v2-cleanup-cloudflare", "main"].includes(branch)) {
+      return json({ error: "AGU_BOOK_PUBLISH_BRANCH must be set to the approved preview or production branch." }, 500);
+    }
     const folder = cleanPath(payload.folder);
     const files = Array.isArray(payload.files) ? payload.files : [];
 
