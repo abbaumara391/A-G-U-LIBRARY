@@ -653,7 +653,7 @@ and renders it as an actual webpage.
 */
 
 const viewerURL =
-"digital_book_book_viewer.html?url=" +
+"digital-book-viewer.html?url=" +
 encodeURIComponent(url);
 
 window.open(
