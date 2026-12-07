@@ -99,7 +99,7 @@ export async function onRequestPost({ request, env }) {
 
     const owner = String(payload.owner || "abbaumara391").trim();
     const repo = String(payload.repo || "A-G-U-LIBRARY").trim();
-    const branch = String(payload.branch || "main").trim();
+    const branch = String(env.AGU_BOOK_PUBLISH_BRANCH || "main").trim();
     const folder = cleanPath(payload.folder);
     const files = Array.isArray(payload.files) ? payload.files : [];
 
