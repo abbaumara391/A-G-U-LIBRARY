@@ -8,8 +8,8 @@ Create a Pages project connected to this GitHub repository:
 
 - Repository: `abbaumara391/A-G-U-LIBRARY`
 - Production branch: `main` (only after the preview branch has been tested)
-- Build command: leave empty
-- Build output directory: `/` (repository root)
+- Build command: `exit 0`
+- Build output directory: `.` (repository root)
 - Root directory: `/`
 
 The Pages Functions route is supplied by:
