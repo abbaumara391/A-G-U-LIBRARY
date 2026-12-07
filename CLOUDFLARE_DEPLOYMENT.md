@@ -1,6 +1,6 @@
 # A G U LIBRARY — Cloudflare Pages deployment
 
-This repository is a static HTML/CSS/JavaScript application backed by Supabase.
+This repository is a static HTML/CSS/JavaScript application backed by Supabase. The supplied live URL (`abbaumara391.github.io/A-G-U-LIBRARY`) is GitHub Pages, not Netlify. The existing Netlify integration is the admin digital-book publishing endpoint; this branch replaces that endpoint with a Cloudflare Pages Function while preparing the hosting move.
 
 ## Cloudflare Pages project settings
 
