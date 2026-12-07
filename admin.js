@@ -1457,7 +1457,7 @@ if (type === "digital_book") {
 
     /*  
      * ------------------------------------------------------  
-     * PUBLISH THROUGH NETLIFY FUNCTION  
+     * PUBLISH THROUGH CLOUDFLARE PAGES FUNCTION  
      * ------------------------------------------------------  
      */  
 
@@ -1469,7 +1469,7 @@ if (type === "digital_book") {
 
     const publishResponse =  
       await fetch(  
-        "/.netlify/functions/publish-digital-book",  
+        "/publish-digital-book",  
         {  
           method: "POST",  
 
@@ -1492,7 +1492,7 @@ if (type === "digital_book") {
                 "abbaumara391",  
 
               repo:  
-                "AGU-LIBRARY",  
+                "A-G-U-LIBRARY",  
 
               branch:  
                 "main",  
@@ -1529,7 +1529,7 @@ if (type === "digital_book") {
 
     /*  
      * ------------------------------------------------------  
-     * NETLIFY BOOK URL  
+     * CLOUDFLARE PAGES BOOK URL  
      * ------------------------------------------------------  
      */  
 
