@@ -1,4 +1,4 @@
-/* AGULIBRARY STUDENT DASHBOARD SAFE ENHANCEMENTS
+/* A G U LIBRARY STUDENT DASHBOARD SAFE ENHANCEMENTS
    Loaded after the existing student dashboard code.
    Existing resources, AI Teacher, search, save and logout logic remain intact.
 */
@@ -52,9 +52,9 @@
       <button class="agu-menu-item" data-panel="settingsPanel">⚙️ Settings</button>
       <button class="agu-menu-item" data-panel="supportPanel">💬 Support</button>
       <button class="agu-menu-item" data-panel="invitationPanel">🎟️ My Invitation</button>
-      <div id="profilePanel" class="agu-panel"><h3>Student Profile</h3><p>Manage the name shown in your AGULIBRARY account.</p><label>Full name<input id="aguProfileName" type="text" autocomplete="name"></label><p id="aguProfileEmailText"></p><label>Profile picture<input id="aguProfilePhoto" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="aguSaveProfile">Save Profile</button><div id="aguProfileStatus"></div></div>
+      <div id="profilePanel" class="agu-panel"><h3>Student Profile</h3><p>Manage the name shown in your A G U LIBRARY account.</p><label>Full name<input id="aguProfileName" type="text" autocomplete="name"></label><p id="aguProfileEmailText"></p><label>Profile picture<input id="aguProfilePhoto" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="aguSaveProfile">Save Profile</button><div id="aguProfileStatus"></div></div>
       <div id="settingsPanel" class="agu-panel"><h3>Settings</h3><p>Account and notification settings.</p><button id="aguResetPassword">🔑 Send Password Reset Email</button><p id="aguSettingsStatus"></p></div>
-      <div id="supportPanel" class="agu-panel"><h3>Support</h3><p>Need help with your AGULIBRARY account, resources or learning experience?</p><p><strong>AGULIBRARY Support</strong><br>Use the support contact provided by the website administrator. Never share your password or authenticator code with anyone.</p></div>
+      <div id="supportPanel" class="agu-panel"><h3>Support</h3><p>Need help with your A G U LIBRARY account, resources or learning experience?</p><p><strong>A G U LIBRARY Support</strong><br>Use the support contact provided by the website administrator. Never share your password or authenticator code with anyone.</p></div>
       <div id="invitationPanel" class="agu-panel"><h3>Student Invitation</h3><p>Generate your personal invitation once. After it is created, the same code and link remain available here.</p><div id="aguInvitationContent"></div></div>
       <div id="notificationsPanel" class="agu-panel"><h3>🔔 Notifications</h3><div id="aguNoticeList"><p>Loading notifications...</p></div></div>
     `;document.body.appendChild(menu);

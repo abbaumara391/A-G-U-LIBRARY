@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#087f55">
-<title>AGULIBRARY Customer Support Agent</title>
+<title>A G U LIBRARY Customer Support Agent</title>
 <link rel="stylesheet" href="style.css">
 <style>
 :root{--g:#087f55;--gd:#056a47;--bg:#f5faf8;--line:#d8e8e1;--text:#203b32}
@@ -28,17 +28,17 @@ footer{text-align:center;color:#82918b;font-size:12px;padding:14px}.pageerror{ma
 <body>
 <div class="page">
 <header><div class="head">
-<div class="brand"><div class="mark">AG</div><div><div class="title">AGULIBRARY Customer Support Agent</div><div class="sub">Account • Library • Technical • Payment Support</div></div></div>
-<a class="home" href="index.html">← AGULIBRARY</a>
+<div class="brand"><div class="mark">AG</div><div><div class="title">A G U LIBRARY Customer Support Agent</div><div class="sub">Account • Library • Technical • Payment Support</div></div></div>
+<a class="home" href="index.html">← A G U LIBRARY</a>
 </div></header>
 <main id="main">
-<section class="intro"><h1>How can we help you?</h1><p>Ask the AGULIBRARY Customer Support Agent about your account, resources, payments, technical problems, examinations, results, certification, or website support.</p></section>
+<section class="intro"><h1>How can we help you?</h1><p>Ask the A G U LIBRARY Customer Support Agent about your account, resources, payments, technical problems, examinations, results, certification, or website support.</p></section>
 <section class="chat">
-<div class="chathead"><div class="agenticon">💬</div><div><div class="agentname">AGULIBRARY Customer Support Agent</div><div class="status">AI support • Separate from the AI Learning Teacher</div></div><button id="clear" class="clear" type="button">Clear</button></div>
+<div class="chathead"><div class="agenticon">💬</div><div><div class="agentname">A G U LIBRARY Customer Support Agent</div><div class="status">AI support • Separate from the AI Learning Teacher</div></div><button id="clear" class="clear" type="button">Clear</button></div>
 <div id="messages" class="messages">
 <div class="row"><div class="msg agent">Hello! 👋
 
-I am the AGULIBRARY Customer Support Agent. How can I help you today?</div></div>
+I am the A G U LIBRARY Customer Support Agent. How can I help you today?</div></div>
 <div id="typing" class="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
 </div>
 <div class="compose"><form id="form" class="form"><textarea id="input" class="input" rows="1" maxlength="4000" placeholder="Type your support question..." autocomplete="off"></textarea><button id="send" class="send" type="submit">Send</button></form>
@@ -46,7 +46,7 @@ I am the AGULIBRARY Customer Support Agent. How can I help you today?</div></div
 <div class="note">Do not send passwords, API keys, or other private credentials.</div></div>
 </section>
 </main>
-<footer><b>AGULIBRARY</b> — Global Digital Education Library<br>© <span id="year"></span> AGULIBRARY. All rights reserved.</footer>
+<footer><b>A G U LIBRARY</b> — Global Digital Education Library<br>© <span id="year"></span> A G U LIBRARY. All rights reserved.</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -69,7 +69,7 @@ async function start(){
   }else if(window.supabase&&typeof window.supabase.createClient==="function"&&cfg.supabaseUrl&&cfg.supabaseAnonKey){
    client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
   }else{
-   pageError("Supabase connection is unavailable.","Please make sure config.js is uploaded and contains the AGULIBRARY Supabase configuration.");return
+   pageError("Supabase connection is unavailable.","Please make sure config.js is uploaded and contains the A G U LIBRARY Supabase configuration.");return
   }
   if(!client||!client.auth){pageError("Supabase authentication is unavailable.","Please check your existing Supabase configuration.");return}
   const r=await client.auth.getSession();
@@ -80,13 +80,13 @@ async function start(){
 }
 function restore(){
  try{
-  const saved=sessionStorage.getItem("AGULIBRARY_SUPPORT_CONVERSATION");if(!saved)return;
+  const saved=sessionStorage.getItem("A G U LIBRARY_SUPPORT_CONVERSATION");if(!saved)return;
   const arr=JSON.parse(saved);if(!Array.isArray(arr))return;
   conversation=arr.filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string").slice(-20);
   conversation.forEach(x=>addMessage(x.content,x.role==="user"?"user":"agent"));
  }catch(e){console.warn(e)}
 }
-function save(){try{sessionStorage.setItem("AGULIBRARY_SUPPORT_CONVERSATION",JSON.stringify(conversation.slice(-20)))}catch(e){}}
+function save(){try{sessionStorage.setItem("A G U LIBRARY_SUPPORT_CONVERSATION",JSON.stringify(conversation.slice(-20)))}catch(e){}}
 
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(sending)return;
@@ -97,14 +97,14 @@ form.addEventListener("submit",async e=>{
  try{
   const sessionResult=await client.auth.getSession();
   const accessToken=sessionResult.data?.session?.access_token||"";
-  if(!accessToken)throw new Error("Your AGULIBRARY session has expired. Please sign in again.");
+  if(!accessToken)throw new Error("Your A G U LIBRARY session has expired. Please sign in again.");
 
   const base=String(window.AGU_CONFIG?.supabaseUrl||"").replace(/\/$/,"");
   const anonKey=String(window.AGU_CONFIG?.supabaseAnonKey||"");
   if(!base)throw new Error("Supabase URL is not configured.");
 
   // Send the authenticated request explicitly so mobile browsers receive
-  // the same authorization headers as the AGULIBRARY Supabase client.
+  // the same authorization headers as the A G U LIBRARY Supabase client.
   const response=await fetch(base+"/functions/v1/"+FUNCTION_NAME,{
    method:"POST",
    headers:{
@@ -127,7 +127,7 @@ form.addEventListener("submit",async e=>{
  }catch(err){
   console.error("Customer Support error:",err);
   let msg=err&&err.message?err.message:"The Customer Support Agent could not connect right now.";
-  if(/unauthorized|jwt/i.test(msg))msg="Your AGULIBRARY session has expired. Please sign in again.";
+  if(/unauthorized|jwt/i.test(msg))msg="Your A G U LIBRARY session has expired. Please sign in again.";
   addMessage(msg+"\n\nIf the problem continues, please email support@agulibrary.com.","error");
  }finally{
   typing.classList.remove("show");sending=false;send.disabled=false;send.textContent="Send";input.focus();
@@ -140,10 +140,10 @@ function addMessage(text,type){
 }
 clear.addEventListener("click",()=>{
  if(sending)return;conversation=[];
- try{sessionStorage.removeItem("AGULIBRARY_SUPPORT_CONVERSATION")}catch(e){}
+ try{sessionStorage.removeItem("A G U LIBRARY_SUPPORT_CONVERSATION")}catch(e){}
  box.innerHTML="";
  const row=document.createElement("div"),bubble=document.createElement("div");
- row.className="row";bubble.className="msg agent";bubble.textContent="Hello! 👋\n\nI am the AGULIBRARY Customer Support Agent. How can I help you today?";
+ row.className="row";bubble.className="msg agent";bubble.textContent="Hello! 👋\n\nI am the A G U LIBRARY Customer Support Agent. How can I help you today?";
  row.appendChild(bubble);box.appendChild(row);box.appendChild(typing);input.focus();
 });
 input.addEventListener("input",resize);
