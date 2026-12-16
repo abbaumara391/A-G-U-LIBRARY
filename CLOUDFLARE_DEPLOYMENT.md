@@ -57,3 +57,22 @@ The frontend uses the existing Supabase project and storage bucket. This migrati
 - Digital textbooks under `Books/` are independent three-file book packages (`index.html`, `app.js`, `data.js`); they are content, not duplicate site versions.
 - Unreferenced admin/student enhancement scripts are retained for now because they contain features not proven to be duplicated and use database tables that need verification.
 - The unused `auth-enhancements.js` was removed after confirming the active authentication page already contains password-reset handling.
+
+
+## Digital textbook publishing security
+
+The administrator dashboard and Cloudflare publisher enforce a strict three-file textbook package:
+
+- `index.html`
+- `app.js`
+- `data.js`
+
+No extra files, nested file paths, or public/student upload route are accepted. The destination must be a subfolder of `Books/`. The entry file is `index.html`.
+
+The Cloudflare publisher independently verifies the Supabase access token with the Supabase Auth user endpoint, requires the signed JWT `aal` claim to be `aal2`, and checks the authenticated user against `admin_users`. The dashboard MFA prompt is not treated as the sole security boundary.
+
+The three files are written using Git blobs, one Git tree and one commit. The branch ref advances once after all three files have been prepared, avoiding partial three-file publication.
+
+The publisher only accepts same-origin browser requests. The preview deployment must have `AGU_BOOK_PUBLISH_BRANCH=v2-cleanup-cloudflare`; production must use `AGU_BOOK_PUBLISH_BRANCH=main`. Never set the production value in the Preview environment.
+
+Upload limits: 1 MB per file and 4 MB per request. GitHub token remains a Cloudflare secret and must never be exposed in browser code.
