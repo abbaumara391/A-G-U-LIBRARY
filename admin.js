@@ -1291,51 +1291,34 @@ if (type === "digital_book") {
    * ------------------------------------------------------  
    */  
 
-  const requiredFiles = [  
-    "index.html",  
-    "app.js",  
-    "data.js"  
-  ];  
+  const requiredFiles = ["index.html", "app.js", "data.js"];
+  const selectedFiles = Array.from(files);
+  const selectedNames = selectedFiles.map(file => String(file.name || "").trim());
 
-  const selectedNames =  
-    Array.from(files).map(  
-      file =>  
-        String(  
-          file.webkitRelativePath ||  
-          file.name ||  
-          ""  
-        )  
-          .replace(/\\/g, "/")  
-          .split("/")  
-          .pop()  
-    );  
+  if (selectedFiles.length !== 3 ||
+      new Set(selectedNames).size !== 3 ||
+      requiredFiles.some(required => !selectedNames.includes(required)) ||
+      selectedNames.some(name => !requiredFiles.includes(name))) {
+    const message = "A digital textbook must contain exactly three files: index.html, app.js and data.js. Extra files and folders are not accepted.";
+    if (status) status.textContent = message;
+    showMessage(message, "error");
+    return;
+  }
 
-  for (  
-    const required of requiredFiles  
-  ) {  
+  if (!/^Books\/[a-zA-Z0-9._-]+(?:\/[a-zA-Z0-9._-]+)*$/.test(bookPath) ||
+      bookPath.split("/").some(part => !part || part === "." || part === "..")) {
+    const message = "Use a safe folder path inside Books/, for example Books/mastery-chemistry-sss1.";
+    if (status) status.textContent = message;
+    showMessage(message, "error");
+    return;
+  }
 
-    if (  
-      !selectedNames.includes(  
-        required  
-      )  
-    ) {  
-
-      const message =  
-        `The digital book must contain ${required}.`;  
-
-      if (status) {  
-        status.textContent =  
-          message;  
-      }  
-
-      showMessage(  
-        message,  
-        "error"  
-      );  
-
-      return;  
-    }  
-  }  
+  if (bookEntry !== "index.html") {
+    const message = "The digital textbook entry file must be index.html.";
+    if (status) status.textContent = message;
+    showMessage(message, "error");
+    return;
+  }
 
   /*  
    * ------------------------------------------------------  
@@ -1393,23 +1376,7 @@ if (type === "digital_book") {
       const file =  
         files[i];  
 
-      const relativePath =  
-        file.webkitRelativePath ||  
-        file.name;  
-
-      const cleanRelativePath =  
-        String(relativePath)  
-          .replace(/\\/g, "/")  
-          .replace(/^\/+/g, "")  
-          .split("/")  
-          .map(  
-            part =>  
-              part.replace(  
-                /[^a-zA-Z0-9._-]/g,  
-                "_"  
-              )  
-          )  
-          .join("/");  
+      const cleanRelativePath = file.name;
 
       const content =  
         await readFileAsDataURL(  
@@ -1493,11 +1460,7 @@ if (type === "digital_book") {
 
               repo:  
                 "A-G-U-LIBRARY",  
-
-              branch:  
-                "main",  
-
-              folder:  
+folder:  
                 bookPath,  
 
               files:  
