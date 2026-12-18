@@ -621,7 +621,7 @@ The viewer detects .html/.htm and displays the page in an iframe.
 
 if (
   type === "book" &&
-  /\\.html?(?:[?#]|$)/i.test(
+  /\.html?(?:[?#]|$)/i.test(
     String(resource.file_url || resource.url || "")
   )
 ) {
