@@ -749,17 +749,6 @@ function updateDigitalBookFields() {
   if (file) file.required = true;
 }
 
-if (
-isDigital &&
-$("bookEntry") &&
-!$("bookEntry").value
-) {
-
-$("bookEntry").value =  
-  "index.html";
-
-}
-}
 
 /* ---------------- RESOURCES ---------------- */
 
