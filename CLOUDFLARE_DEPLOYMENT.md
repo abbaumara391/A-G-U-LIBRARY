@@ -71,7 +71,7 @@ No extra files, nested file paths, or public/student upload route are accepted. 
 
 The Cloudflare publisher independently verifies the Supabase access token with the Supabase Auth user endpoint, requires the signed JWT `aal` claim to be `aal2`, and checks the authenticated user against `admin_users`. The dashboard MFA prompt is not treated as the sole security boundary.
 
-The three files are written using Git blobs, one Git tree and one commit. The branch ref advances once after all three files have been prepared, avoiding partial three-file publication.
+The three files are written using Git blobs, one Git tree and one commit. The branch ref advances once after all three files have been prepared, avoiding partial three-file publication. The admin dashboard stores the textbook URL as a root-relative path (for example, `/Books/english-jss1/index.html`) so it remains valid on Preview and the stable Production domain. If a GitHub publish succeeds but the Supabase resource registration fails, retrying checks for the existing `folder_path` record and updates it rather than blindly inserting a duplicate.
 
 The publisher only accepts same-origin browser requests. The preview deployment must have `AGU_BOOK_PUBLISH_BRANCH=v2-cleanup-cloudflare`; production must use `AGU_BOOK_PUBLISH_BRANCH=main`. Never set the production value in the Preview environment.
 
