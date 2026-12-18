@@ -1262,7 +1262,7 @@ function getResourceURL(resource){
 
   /*
    * Root-relative URL:
-   * /books/...
+   * /Books/...
    */
 
   if(
@@ -1279,7 +1279,7 @@ function getResourceURL(resource){
 
   /*
    * Relative URL:
-   * books/...
+   * Books/...
    */
 
   return new URL(
@@ -1359,7 +1359,7 @@ function detectResourceKind(resource,url){
    * This is important because admin.js
    * stores digital books as:
    *
-   * /books/.../index.html
+   * /Books/.../index.html
    */
 
   if(type === "digital_book"){
