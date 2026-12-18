@@ -261,15 +261,6 @@ async function openDigitalBook() {
       parsedURL =
         new URL(bookURL, window.location.origin);
 
-      if (
-        parsedURL.origin !== window.location.origin
-      ) {
-        showError(
-          "The digital book must be opened from the A G U LIBRARY website."
-        );
-        return;
-      }
-
     } catch (_) {
 
       showError(
