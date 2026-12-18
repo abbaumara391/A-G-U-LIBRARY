@@ -1,6 +1,6 @@
 # A G U LIBRARY — Cloudflare Pages deployment
 
-This repository is a static HTML/CSS/JavaScript application backed by Supabase. The supplied live URL (`abbaumara391.github.io/A-G-U-LIBRARY`) is GitHub Pages, not Netlify. The existing Netlify integration is the admin digital-book publishing endpoint; this branch replaces that endpoint with a Cloudflare Pages Function while preparing the hosting move.
+This repository is a static HTML/CSS/JavaScript application backed by the existing Supabase project. The student and administrator sites remain separate. Ordinary resources—including interactive textbook files saved as one self-contained .html file—are uploaded by an authorized administrator to the existing agu-library Supabase Storage bucket and registered in the existing resources table.
 
 ## Cloudflare Pages project settings
 
@@ -12,11 +12,7 @@ Create a Pages project connected to this GitHub repository:
 - Build output directory: `.` (repository root)
 - Root directory: `/`
 
-The Pages Functions route is supplied by:
-
-- `functions/publish-digital-book.js` → `POST /publish-digital-book`
-
-Do not delete the old `netlify/` function until Cloudflare deployment and publishing have been tested successfully.
+HTML textbooks use the same administrator-only single-file upload flow as ordinary books. Choose Resource type Book, select the standalone .html file, and upload it. The file is stored in Supabase Storage; its resources row uses type=book and the existing folder_path field. The student resource viewer detects .html/.htm files and renders them as a webpage. No GitHub publishing token or Cloudflare publishing function is required for this workflow.
 
 ## Cloudflare environment variables and secrets
 
@@ -24,28 +20,18 @@ Configure these in the Pages project under Settings → Variables and Secrets.
 
 Required for both Preview and Production:
 
-- `SUPABASE_URL` — the existing Supabase project URL
-- `SUPABASE_ANON_KEY` — the existing Supabase publishable/anon key
-- `AGU_GITHUB_TOKEN` — encrypted secret; a fine-grained GitHub token restricted to this repository with Contents: Read and write
+- SUPABASE_URL — the existing Supabase project URL
+- SUPABASE_ANON_KEY — the existing Supabase publishable/anon key
 
-Publishing branch control:
-
-- Preview environment: `AGU_BOOK_PUBLISH_BRANCH=v2-cleanup-cloudflare`
-- Production environment: `AGU_BOOK_PUBLISH_BRANCH=main`
-
-The function uses the environment value rather than trusting a branch name supplied by the browser. This keeps preview book publishing on the preview branch.
-
-Never put `AGU_GITHUB_TOKEN` in `config.js`, HTML, JavaScript sent to the browser, or a public GitHub file. Do not use a Supabase service-role key here.
+These values must match the existing Supabase project named AGU LIBRARY. Do not use a Supabase service-role key in frontend variables.
 
 ## Safe rollout order
 
 1. Connect Cloudflare Pages to GitHub and deploy the `v2-cleanup-cloudflare` branch as a Preview deployment.
-2. Add the Preview variables/secrets above.
-3. Test the home page, authentication, student dashboard, admin dashboard, Supabase resource loading, file viewing, and admin digital-book publishing.
-4. Confirm that preview publishing writes only to `v2-cleanup-cloudflare`.
-5. Configure Production variables with `AGU_BOOK_PUBLISH_BRANCH=main`.
-6. Only after all tests pass, set `main` as the production branch and move the public domain/hosting to Cloudflare Pages.
-7. Keep GitHub Pages and the Netlify function available until the Cloudflare production site is verified. Remove old hosting configuration only after the cutover is confirmed.
+2. Add the Preview Supabase variables above, using the existing AGU LIBRARY project URL and public key.
+3. Test the home page, authentication, separate student and admin dashboards, Supabase resource loading, ordinary PDF/image/video uploads, single-file HTML book upload, and student viewing of the HTML book.
+4. Repeat the checks on Production only after Preview passes.
+5. Keep the previous hosting available until the Cloudflare production site is verified. Remove old hosting configuration only after the cutover is confirmed.
 
 ## Data safety
 
@@ -59,20 +45,10 @@ The frontend uses the existing Supabase project and storage bucket. This migrati
 - The unused `auth-enhancements.js` was removed after confirming the active authentication page already contains password-reset handling.
 
 
-## Digital textbook publishing security
+## HTML textbook upload and viewing
 
-The administrator dashboard and Cloudflare publisher enforce a strict three-file textbook package:
+An interactive textbook is uploaded as one self-contained HTML file. Its CSS, JavaScript and textbook content are embedded in that file. In the administrator dashboard, select the ordinary Book resource type and upload the .html file using the existing Supabase Storage upload. The administrator dashboard remains the only upload interface.
 
-- `index.html`
-- `app.js`
-- `data.js`
+The normal upload flow stores the file in the existing agu-library bucket and creates a row in the existing resources table using type=book and folder_path. Students open the resource through resource-viewer.html; HTML file extensions are rendered inside the viewer. Existing PDF, image, video, audio and document upload flows remain unchanged.
 
-No extra files, nested file paths, or public/student upload route are accepted. The destination must be a subfolder of `Books/`. The entry file is `index.html`.
-
-The Cloudflare publisher independently verifies the Supabase access token with the Supabase Auth user endpoint, requires the signed JWT `aal` claim to be `aal2`, and checks the authenticated user against `admin_users`. The dashboard MFA prompt is not treated as the sole security boundary.
-
-The three files are written using Git blobs, one Git tree and one commit. The branch ref advances once after all three files have been prepared, avoiding partial three-file publication. The admin dashboard stores the textbook URL as a root-relative path (for example, `/Books/english-jss1/index.html`) so it remains valid on Preview and the stable Production domain. If a GitHub publish succeeds but the Supabase resource registration fails, retrying checks for the existing `folder_path` record and updates it rather than blindly inserting a duplicate.
-
-The publisher only accepts same-origin browser requests. The preview deployment must have `AGU_BOOK_PUBLISH_BRANCH=v2-cleanup-cloudflare`; production must use `AGU_BOOK_PUBLISH_BRANCH=main`. Never set the production value in the Preview environment.
-
-Upload limits: 1 MB per file and 4 MB per request. GitHub token remains a Cloudflare secret and must never be exposed in browser code.
+No database migration is required. Do not rename the Supabase project, bucket, tables, or existing columns. Do not merge the preview branch or alter production until end-to-end preview tests pass.
