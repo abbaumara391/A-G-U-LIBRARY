@@ -1231,8 +1231,12 @@ const up =
     .upload(  
       filename,  
       file,  
-      {  
-        upsert: false  
+      {
+        upsert: false,
+        contentType: /\.html?$/i.test(file.name)
+          ? "text/html; charset=utf-8"
+          : (file.type || "application/octet-stream"),
+        cacheControl: "3600"
       }  
     );  
 
