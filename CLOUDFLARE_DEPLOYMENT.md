@@ -40,7 +40,7 @@ The frontend uses the existing Supabase project and storage bucket. This migrati
 ## Repository cleanup notes
 
 - Separate student/admin pages remain separate because they serve different authenticated roles.
-- Digital textbooks under `Books/` are independent three-file book packages (`index.html`, `app.js`, `data.js`); they are content, not duplicate site versions.
+- Interactive HTML textbooks are uploaded as one self-contained .html file through the ordinary administrator Book upload.
 - Unreferenced admin/student enhancement scripts are retained for now because they contain features not proven to be duplicated and use database tables that need verification.
 - The unused `auth-enhancements.js` was removed after confirming the active authentication page already contains password-reset handling.
 
