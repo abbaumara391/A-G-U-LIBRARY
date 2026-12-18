@@ -256,8 +256,19 @@ async function openDigitalBook() {
 
     try {
 
+      // Accept both legacy absolute URLs and the root-relative paths
+      // now stored by the administrator publishing workflow.
       parsedURL =
-        new URL(bookURL);
+        new URL(bookURL, window.location.origin);
+
+      if (
+        parsedURL.origin !== window.location.origin
+      ) {
+        showError(
+          "The digital book must be opened from the A G U LIBRARY website."
+        );
+        return;
+      }
 
     } catch (_) {
 
