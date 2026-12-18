@@ -614,56 +614,23 @@ resource.type ||
 .trim();
 
 /* =======================================================
-DIGITAL BOOK
-
-THIS IS THE ONLY NEW BEHAVIOUR.
-
-DIGITAL BOOKS OPEN THE ACTUAL
-FILE STORED IN SUPABASE.
-
-THEY DO NOT OPEN lesson.html.
+HTML BOOKS
+Open HTML textbooks through the shared resource viewer.
+The viewer detects .html/.htm and displays the page in an iframe.
 ======================================================= */
 
-if (type === "digital_book") {
-
-const url =
-resource.file_url ||
-resource.url ||
-"";
-
-if (!url) {
-
-alert(
-"This digital book does not have a file attached yet."
-);
-
-return;
-
-}
-
-/*
-DIGITAL BOOK VIEWER
-
-Supabase Storage intentionally serves HTML
-files as plain text. Therefore we open the
-A G U LIBRARY Book Viewer instead.
-
-The viewer fetches the stored index.html
-and renders it as an actual webpage.
-*/
-
-const viewerURL =
-"digital-book-viewer.html?url=" +
-encodeURIComponent(url);
-
-window.open(
-viewerURL,
-"_blank",
-"noopener,noreferrer"
-);
-
-return;
-
+if (
+  type === "book" &&
+  /\\.html?(?:[?#]|$)/i.test(
+    String(resource.file_url || resource.url || "")
+  )
+) {
+  window.open(
+    "resource-viewer.html?id=" + encodeURIComponent(resource.id),
+    "_blank",
+    "noopener,noreferrer"
+  );
+  return;
 }
 
 /* =======================================================
