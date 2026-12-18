@@ -819,13 +819,7 @@ footer{
 
           <option value="book">
              Book
-          </option>
-
-          <option value="digital_book">
-             Digital Book
-          </option>
-
-          <option value="pdf">
+          </option><option value="pdf">
              PDF
           </option>
 
@@ -869,77 +863,6 @@ footer{
         type="file"
         required
       >
-
-    </div>
-
-
-    <div
-      id="digitalBookFields"
-      class="hidden"
-      style="margin-top:12px"
-    >
-
-      <label for="digitalBookFiles">
-        Digital book files
-      </label>
-
-      <input
-        id="digitalBookFiles"
-        type="file"
-        multiple
-        accept=".html,.js"
-      >
-
-      <div
-        class="small"
-        style="margin-top:8px"
-      >
-        Select exactly these three files only: <strong>index.html</strong>, <strong>app.js</strong> and <strong>data.js</strong>. Extra files and folders are not accepted.
-      </div>
-
-
-      <div
-        class="row"
-        style="margin-top:12px"
-      >
-
-        <div>
-
-          <label for="bookPath">
-            Digital book folder path
-          </label>
-
-          <input
-            id="bookPath"
-            placeholder="e.g. Books/mastery-physics"
-          >
-
-        </div>
-
-
-        <div>
-
-          <label for="bookEntry">
-            Book entry file
-          </label>
-
-          <input
-            id="bookEntry"
-            value="index.html"
-            placeholder="index.html"
-          >
-
-        </div>
-
-      </div>
-
-
-      <div
-        class="small"
-        style="margin-top:8px"
-      >
-        The three required files will be published together inside Books/. The entry file must be <strong>index.html</strong>.
-      </div>
 
     </div>
 
