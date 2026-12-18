@@ -1544,6 +1544,7 @@ folder:
       .select("id")
       .eq("type", "digital_book")
       .eq("folder_path", bookPath)
+      .limit(1)
       .maybeSingle();
 
     if (existingResult.error) {
