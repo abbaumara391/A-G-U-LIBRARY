@@ -1496,12 +1496,10 @@ folder:
      * ------------------------------------------------------  
      */  
 
-    const digitalBookURL =  
-      window.location.origin +  
-      "/" +  
-      bookPath +  
-      "/" +  
-      bookEntry;  
+    // Store a root-relative URL so the book works on both Preview
+    // and the eventual stable Production domain.
+    const digitalBookURL =
+      "/" + bookPath + "/" + bookEntry;  
 
     /*  
      * ------------------------------------------------------  
@@ -1539,13 +1537,36 @@ folder:
         bookPath  
     };  
 
-    const result =  
-      await d  
-        .from(TABLE)  
-        .insert(payload);  
+    // Make retries safe: if GitHub publishing succeeded previously
+    // but the database insert failed, reuse the existing resource row.
+    const existingResult = await d
+      .from(TABLE)
+      .select("id")
+      .eq("type", "digital_book")
+      .eq("folder_path", bookPath)
+      .maybeSingle();
 
-    if (result.error) {  
-      throw result.error;  
+    if (existingResult.error) {
+      throw new Error(
+        "The textbook files may already be published to GitHub, but the existing library record could not be checked. Do not publish the same book again yet. " +
+        existingResult.error.message
+      );
+    }
+
+    const result = existingResult.data?.id
+      ? await d
+          .from(TABLE)
+          .update(payload)
+          .eq("id", existingResult.data.id)
+      : await d
+          .from(TABLE)
+          .insert(payload);
+
+    if (result.error) {
+      throw new Error(
+        "The textbook files were published to GitHub, but the student-library record could not be saved. The files are not lost. Check the admin resource list before retrying. " +
+        result.error.message
+      );
     }  
 
     /*  
