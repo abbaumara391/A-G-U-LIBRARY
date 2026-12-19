@@ -1,5 +1,5 @@
 /* =========================================================
-AGULIBRARY — COMPLETE ADMIN.JS
+A G U LIBRARY — COMPLETE ADMIN.JS
 Resource classification:
 
 Subject
@@ -29,7 +29,7 @@ let examCertificates = [];
 let mfaOpen = false;
 
 /* =========================================================
-   AGULIBRARY EXAMINATION HIERARCHY
+   A G U LIBRARY EXAMINATION HIERARCHY
 
    Registration PRICE hierarchy:
    Education Level → Board / Organization → Examination Type
@@ -741,52 +741,14 @@ options.map(
 }
 
 function updateDigitalBookFields() {
-
-const type =
-$("resourceType");
-
-const normal =
-$("normalFileField");
-
-const digital =
-$("digitalBookFields");
-
-const file =
-$("file");
-
-if (!type) return;
-
-const isDigital =
-type.value === "digital_book";
-
-digital?.classList.toggle(
-"hidden",
-!isDigital
-);
-
-normal?.classList.toggle(
-"hidden",
-isDigital
-);
-
-if (file) {
-
-file.required =  
-  !isDigital;
-
+  // All books, including interactive HTML textbooks, use the ordinary
+  // single-file Supabase Storage upload workflow.
+  const normal = $("normalFileField");
+  const file = $("file");
+  normal?.classList.remove("hidden");
+  if (file) file.required = true;
 }
 
-if (
-isDigital &&
-$("bookEntry") &&
-!$("bookEntry").value
-) {
-
-$("bookEntry").value =  
-  "index.html";
-
-}
-}
 
 /* ---------------- RESOURCES ---------------- */
 
@@ -1042,7 +1004,7 @@ resource.title ||
 
 if (
 !confirm(
-`Delete "${title}"?\n\nThis action removes the published resource from AGULIBRARY. It cannot be undone.`
+`Delete "${title}"?\n\nThis action removes the published resource from A G U LIBRARY. It cannot be undone.`
 )
 ) {
 return;
@@ -1234,413 +1196,6 @@ status.textContent =
 
 try {
 
-/* DIGITAL BOOK */  
-
-if (type === "digital_book") {  
-
-  let bookPath =  
-    $("bookPath")?.value.trim() || "";  
-
-  let bookEntry =  
-    $("bookEntry")?.value.trim() ||  
-    "index.html";  
-
-  const files =  
-    $("digitalBookFiles")?.files || [];  
-
-  bookPath =  
-    bookPath.replace(  
-      /^[\/\\]+|[\/\\]+$/g,  
-      ""  
-    );  
-
-  bookEntry =  
-    bookEntry.replace(  
-      /^[\/\\]+/,  
-      ""  
-    );  
-
-  if (!bookPath) {  
-
-    if (status) {  
-      status.textContent =  
-        "Please enter the digital book folder path.";  
-    }  
-
-    return;  
-  }  
-
-  if (!files.length) {  
-
-    if (status) {  
-      status.textContent =  
-        "Please select the digital book files.";  
-    }  
-
-    return;  
-  }  
-
-  if (!bookEntry) {  
-    bookEntry =  
-      "index.html";  
-  }  
-
-  /*  
-   * ------------------------------------------------------  
-   * REQUIRE THE THREE AGULIBRARY BOOK FILES  
-   * ------------------------------------------------------  
-   */  
-
-  const requiredFiles = [  
-    "index.html",  
-    "app.js",  
-    "data.js"  
-  ];  
-
-  const selectedNames =  
-    Array.from(files).map(  
-      file =>  
-        String(  
-          file.webkitRelativePath ||  
-          file.name ||  
-          ""  
-        )  
-          .replace(/\\/g, "/")  
-          .split("/")  
-          .pop()  
-    );  
-
-  for (  
-    const required of requiredFiles  
-  ) {  
-
-    if (  
-      !selectedNames.includes(  
-        required  
-      )  
-    ) {  
-
-      const message =  
-        `The digital book must contain ${required}.`;  
-
-      if (status) {  
-        status.textContent =  
-          message;  
-      }  
-
-      showMessage(  
-        message,  
-        "error"  
-      );  
-
-      return;  
-    }  
-  }  
-
-  /*  
-   * ------------------------------------------------------  
-   * CONVERT FILES TO BASE64  
-   * ------------------------------------------------------  
-   */  
-
-  const readFileAsDataURL =  
-    file =>  
-      new Promise(  
-        (resolve, reject) => {  
-
-          const reader =  
-            new FileReader();  
-
-          reader.onload =  
-            () =>  
-              resolve(  
-                String(  
-                  reader.result ||  
-                  ""  
-                )  
-              );  
-
-          reader.onerror =  
-            () =>  
-              reject(  
-                new Error(  
-                  "Could not read " +  
-                  file.name  
-                )  
-              );  
-
-          reader.readAsDataURL(  
-            file  
-          );  
-        }  
-      );  
-
-  if (status) {  
-    status.textContent =  
-      `Preparing digital book files... 0/${files.length}`;  
-  }  
-
-  const bookFiles = [];  
-
-  try {  
-
-    for (  
-      let i = 0;  
-      i < files.length;  
-      i++  
-    ) {  
-
-      const file =  
-        files[i];  
-
-      const relativePath =  
-        file.webkitRelativePath ||  
-        file.name;  
-
-      const cleanRelativePath =  
-        String(relativePath)  
-          .replace(/\\/g, "/")  
-          .replace(/^\/+/g, "")  
-          .split("/")  
-          .map(  
-            part =>  
-              part.replace(  
-                /[^a-zA-Z0-9._-]/g,  
-                "_"  
-              )  
-          )  
-          .join("/");  
-
-      const content =  
-        await readFileAsDataURL(  
-          file  
-        );  
-
-      bookFiles.push({  
-        name:  
-          cleanRelativePath,  
-
-        content:  
-          content  
-      });  
-
-      if (status) {  
-
-        status.textContent =  
-          `Preparing digital book files... ${i + 1}/${files.length}`;  
-      }  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * GET CURRENT ADMIN SESSION  
-     * ------------------------------------------------------  
-     */  
-
-    const sessionResult =  
-      await d.auth.getSession();  
-
-    if (sessionResult.error) {  
-      throw sessionResult.error;  
-    }  
-
-    const accessToken =  
-      sessionResult.data?.session  
-        ?.access_token;  
-
-    if (!accessToken) {  
-
-      throw new Error(  
-        "Administrator authentication session is unavailable. Please sign in again."  
-      );  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * PUBLISH THROUGH NETLIFY FUNCTION  
-     * ------------------------------------------------------  
-     */  
-
-    if (status) {  
-
-      status.textContent =  
-        "Publishing digital book to AGULIBRARY...";  
-    }  
-
-    const publishResponse =  
-      await fetch(  
-        "/.netlify/functions/publish-digital-book",  
-        {  
-          method: "POST",  
-
-          headers: {  
-            "Content-Type":  
-              "application/json",  
-
-            "Authorization":  
-              "Bearer " +  
-              accessToken  
-          },  
-
-          body:  
-            JSON.stringify({  
-
-              title:  
-                title,  
-
-              owner:  
-                "abbaumara391",  
-
-              repo:  
-                "AGU-LIBRARY",  
-
-              branch:  
-                "main",  
-
-              folder:  
-                bookPath,  
-
-              files:  
-                bookFiles  
-            })  
-        }  
-      );  
-
-    let publishData = {};  
-
-    try {  
-
-      publishData =  
-        await publishResponse.json();  
-
-    } catch (_) {  
-
-      publishData = {};  
-    }  
-
-    if (!publishResponse.ok) {  
-
-      throw new Error(  
-        publishData?.error ||  
-        publishData?.message ||  
-        "Digital book could not be published."  
-      );  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * NETLIFY BOOK URL  
-     * ------------------------------------------------------  
-     */  
-
-    const digitalBookURL =  
-      window.location.origin +  
-      "/" +  
-      bookPath +  
-      "/" +  
-      bookEntry;  
-
-    /*  
-     * ------------------------------------------------------  
-     * CREATE RESOURCE DATABASE RECORD  
-     * ------------------------------------------------------  
-     */  
-
-    const payload = {  
-
-      title:  
-        title,  
-
-      subject:  
-        category,  
-
-      level:  
-        level,  
-
-      class_level:  
-        classLevel,  
-
-      term:  
-        term,  
-
-      type:  
-        "digital_book",  
-
-      file_url:  
-        digitalBookURL,  
-
-      resource_category:  
-        category,  
-
-      folder_path:  
-        bookPath  
-    };  
-
-    const result =  
-      await d  
-        .from(TABLE)  
-        .insert(payload);  
-
-    if (result.error) {  
-      throw result.error;  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * SUCCESS  
-     * ------------------------------------------------------  
-     */  
-
-    if (status) {  
-
-      status.textContent =  
-        `✅ Digital book published successfully. ${files.length} file${files.length === 1 ? "" : "s"} published to GitHub.`;  
-    }  
-
-    showMessage(  
-      "Digital book published successfully.",  
-      "success"  
-    );  
-
-    $("uploadForm")?.reset();  
-
-    updateClassLevels();  
-
-    updateDigitalBookFields();  
-
-    await loadResources();  
-
-    return;  
-
-  } catch (  
-    digitalBookError  
-  ) {  
-
-    console.error(  
-      "AGULIBRARY digital book publishing error:",  
-      digitalBookError  
-    );  
-
-    if (status) {  
-
-      status.textContent =  
-        "❌ " +  
-        (  
-          digitalBookError.message ||  
-          "Digital book publishing failed."  
-        );  
-    }  
-
-    showMessage(  
-      digitalBookError.message ||  
-      "Digital book publishing failed.",  
-      "error"  
-    );  
-
-    return;  
-  }  
-}  
-
 /* NORMAL FILE */  
 
 const file =  
@@ -1676,8 +1231,12 @@ const up =
     .upload(  
       filename,  
       file,  
-      {  
-        upsert: false  
+      {
+        upsert: false,
+        contentType: /\.html?$/i.test(file.name)
+          ? "text/html; charset=utf-8"
+          : (file.type || "application/octet-stream"),
+        cacheControl: "3600"
       }  
     );  
 
@@ -1772,7 +1331,7 @@ await loadResources();
 } catch (err) {
 
 console.error(  
-  "AGULIBRARY upload error:",  
+  "A G U LIBRARY upload error:",  
   err  
 );  
 
@@ -1900,7 +1459,7 @@ new Error(
 
 /*
 
-AGULIBRARY ANDROID / WEB PUSH
+A G U LIBRARY ANDROID / WEB PUSH
 
 Sends the already-created notification to the student's
 registered Android/browser push subscriptions.
@@ -2052,7 +1611,7 @@ return {
 */  
 
 console.warn(  
-  "AGULIBRARY Android push notification could not be sent:",  
+  "A G U LIBRARY Android push notification could not be sent:",  
   error  
 );  
 
@@ -2138,7 +1697,7 @@ for (
 
   /*  
      FIRST:  
-     Save the permanent AGULIBRARY notification.  
+     Save the permanent A G U LIBRARY notification.  
   */  
 
   await insertNotification(  
@@ -2209,7 +1768,7 @@ if (pushSent === sent) {
 } catch (e) {
 
 console.error(  
-  "AGULIBRARY notification error:",  
+  "A G U LIBRARY notification error:",  
   e  
 );  
 
@@ -2324,7 +1883,7 @@ async function ensureQuestionExamSelectLoaded() {
       select.value = previousValue;
     }
   } catch (error) {
-    console.error("AGULIBRARY question examination selector error:", error);
+    console.error("A G U LIBRARY question examination selector error:", error);
     select.innerHTML = '<option value="">Unable to load examinations</option>';
   } finally {
     select.disabled = false;
@@ -2457,7 +2016,7 @@ renderRegistrations();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY registration loading error:",  
+  "A G U LIBRARY registration loading error:",  
   error  
 );  
 
@@ -2707,7 +2266,7 @@ await loadRegistrations();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY registration status update error:",  
+  "A G U LIBRARY registration status update error:",  
   error  
 );  
 
@@ -2833,7 +2392,7 @@ list.innerHTML =
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY examination loading error:",  
+  "A G U LIBRARY examination loading error:",  
   error  
 );  
 
@@ -2861,7 +2420,7 @@ $("questionExamSelect")?.value?.trim() || "";
 if (!list) {
 
 console.warn(  
-  "AGULIBRARY: adminQuestionList was not found."  
+  "A G U LIBRARY: adminQuestionList was not found."  
 );  
 
 return;
@@ -2907,7 +2466,7 @@ const questions =
   result.data || [];  
 
 console.log(  
-  "AGULIBRARY questions loaded:",  
+  "A G U LIBRARY questions loaded:",  
   questions  
 );  
 
@@ -3245,7 +2804,7 @@ list
         } catch (error) {  
 
           console.error(  
-            "AGULIBRARY question deletion error:",  
+            "A G U LIBRARY question deletion error:",  
             error  
           );  
 
@@ -3264,7 +2823,7 @@ list
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY question loading error:",  
+  "A G U LIBRARY question loading error:",  
   error  
 );  
 
@@ -3437,7 +2996,7 @@ await loadQuestionsForSelectedExam();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY question save error:",  
+  "A G U LIBRARY question save error:",  
   error  
 );  
 
@@ -3460,7 +3019,7 @@ showMessage(
 }
 }
 /* =========================================================
-AGULIBRARY — EXAMINATION GLOBAL SETTINGS
+A G U LIBRARY — EXAMINATION GLOBAL SETTINGS
 Uses the actual agu_exam_settings database columns.
 ========================================================= */
 
@@ -3533,7 +3092,7 @@ if (status) {
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY examination settings load error:",  
+  "A G U LIBRARY examination settings load error:",  
   error  
 );  
 
@@ -3609,7 +3168,7 @@ await loadExamSettings();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY examination settings save error:",  
+  "A G U LIBRARY examination settings save error:",  
   error  
 );  
 
@@ -3799,7 +3358,7 @@ if (!id) {
 } catch (e) {
 
 console.error(  
-  "AGULIBRARY examination save error:",  
+  "A G U LIBRARY examination save error:",  
   e  
 );  
 
@@ -3824,7 +3383,7 @@ showMessage(
 
 
 /* =========================================================
-AGULIBRARY — EXAMINATION REGISTRATION COUNTRY PRICES
+A G U LIBRARY — EXAMINATION REGISTRATION COUNTRY PRICES
 The live database table uses:
   id
   country_code
@@ -3835,7 +3394,7 @@ The live database table uses:
 
 IMPORTANT:
 Do not request currency_symbol from Supabase. Some existing
-AGULIBRARY installations do not have that database column.
+A G U LIBRARY installations do not have that database column.
 The currency symbol is derived locally from the selected country
 and displayed without requiring a currency_symbol database column.
 ========================================================= */
@@ -4038,7 +3597,7 @@ async function loadExamPrices() {
     list.querySelectorAll(".agu-toggle-exam-price").forEach(button => button.onclick = () => toggleExamPrice(button.dataset.id, button.dataset.enabled !== "true"));
     list.querySelectorAll(".agu-delete-exam-price").forEach(button => button.onclick = () => deleteExamPrice(button.dataset.id, button.dataset.country || "this country"));
   } catch (error) {
-    console.error("AGULIBRARY examination price loading error:", error);
+    console.error("A G U LIBRARY examination price loading error:", error);
     list.innerHTML = `<div class="empty">❌ Unable to load examination registration prices.<br><small>${esc(error.message || "Database error")}</small></div>`;
   }
 }
@@ -4094,7 +3653,7 @@ async function saveExamPrice() {
     clearExamPriceForm();
     await loadExamPrices();
   } catch (error) {
-    console.error("AGULIBRARY examination price save error:", error);
+    console.error("A G U LIBRARY examination price save error:", error);
     if (status) status.textContent = "❌ " + (error.message || "Unable to save examination registration price.");
     showMessage(error.message || "Unable to save examination registration price.", "error");
   }
@@ -4127,7 +3686,7 @@ async function toggleExamPrice(id, enabled) {
     await loadExamPrices();
 
   } catch (error) {
-    console.error("AGULIBRARY examination price status error:", error);
+    console.error("A G U LIBRARY examination price status error:", error);
 
     showMessage(
       error.message || "Unable to change examination price status.",
@@ -4167,7 +3726,7 @@ async function deleteExamPrice(id, countryName) {
     await loadExamPrices();
 
   } catch (error) {
-    console.error("AGULIBRARY examination price delete error:", error);
+    console.error("A G U LIBRARY examination price delete error:", error);
 
     showMessage(
       error.message || "Unable to delete examination registration price.",
@@ -4351,7 +3910,7 @@ if (
   await d.auth.signOut();  
 
   showLoginMessage(  
-    "This account is not authorized as an AGULIBRARY administrator.",  
+    "This account is not authorized as an A G U LIBRARY administrator.",  
     "error"  
   );  
 
@@ -4427,7 +3986,7 @@ if (
   await d.auth.signOut();  
 
   throw new Error(  
-    "This account is not authorized as an AGULIBRARY administrator."  
+    "This account is not authorized as an A G U LIBRARY administrator."  
   );  
 }  
 

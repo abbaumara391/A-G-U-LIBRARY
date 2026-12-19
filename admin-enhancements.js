@@ -1,4 +1,4 @@
-/* AGULIBRARY SAFE ADMIN ENHANCEMENTS
+/* A G U LIBRARY SAFE ADMIN ENHANCEMENTS
    Loaded AFTER the existing admin.js.
    Existing upload, invitation and login code is preserved.
 
@@ -221,7 +221,7 @@
 
       <p>
         These controls are added without replacing the existing
-        AGULIBRARY upload and invitation system.
+        A G U LIBRARY upload and invitation system.
       </p>
 
       <div class="agu-grid">
@@ -1070,7 +1070,7 @@
       const r =
         await db.auth.mfa.enroll({
           factorType:'totp',
-          friendlyName:'AGULIBRARY Admin'
+          friendlyName:'A G U LIBRARY Admin'
         });
 
       if(r.error){

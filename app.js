@@ -1,5 +1,5 @@
 /* =========================================================
-AGULIBRARY â€” APP.JS
+A G U LIBRARY â€” APP.JS
 PHASE 2 â€” SUBJECT + RESOURCE + LESSON CONNECTION
 DIGITAL BOOK OPENING FIX
 ========================================================= */
@@ -81,7 +81,7 @@ grid.innerHTML = `
 
 <div class="empty">
 
-AGULIBRARY is waiting for the
+A G U LIBRARY is waiting for the
 Supabase connection.
 
 <br><br>
@@ -123,7 +123,7 @@ grid.innerHTML = `
 
 <div class="empty">
 
-The AGULIBRARY database
+The A G U LIBRARY database
 could not load resources.
 
 </div>
@@ -147,7 +147,7 @@ grid.innerHTML = `
 
 <div class="empty">
 
-Unable to load AGULIBRARY
+Unable to load A G U LIBRARY
 resources right now.
 
 </div>
@@ -586,7 +586,7 @@ String(id)
 if (!resource) {
 
 alert(
-"This AGULIBRARY resource could not be found."
+"This A G U LIBRARY resource could not be found."
 );
 
 return;
@@ -614,56 +614,23 @@ resource.type ||
 .trim();
 
 /* =======================================================
-DIGITAL BOOK
-
-THIS IS THE ONLY NEW BEHAVIOUR.
-
-DIGITAL BOOKS OPEN THE ACTUAL
-FILE STORED IN SUPABASE.
-
-THEY DO NOT OPEN lesson.html.
+HTML BOOKS
+Open HTML textbooks through the shared resource viewer.
+The viewer detects .html/.htm and displays the page in an iframe.
 ======================================================= */
 
-if (type === "digital_book") {
-
-const url =
-resource.file_url ||
-resource.url ||
-"";
-
-if (!url) {
-
-alert(
-"This digital book does not have a file attached yet."
-);
-
-return;
-
-}
-
-/*
-DIGITAL BOOK VIEWER
-
-Supabase Storage intentionally serves HTML
-files as plain text. Therefore we open the
-AGULIBRARY Book Viewer instead.
-
-The viewer fetches the stored index.html
-and renders it as an actual webpage.
-*/
-
-const viewerURL =
-"digital_book_book_viewer.html?url=" +
-encodeURIComponent(url);
-
-window.open(
-viewerURL,
-"_blank",
-"noopener,noreferrer"
-);
-
-return;
-
+if (
+  type === "book" &&
+  /\.html?(?:[?#]|$)/i.test(
+    String(resource.file_url || resource.url || "")
+  )
+) {
+  window.open(
+    "resource-viewer.html?id=" + encodeURIComponent(resource.id),
+    "_blank",
+    "noopener,noreferrer"
+  );
+  return;
 }
 
 /* =======================================================
@@ -965,7 +932,7 @@ error
 }
 
 /* =========================================================
-   AGULIBRARY AI TEACHER DISPLAY RENDERER
+   A G U LIBRARY AI TEACHER DISPLAY RENDERER
    SAFE ADDITION â€” DOES NOT CHANGE AI CONNECTION OR APP LOGIC
    ========================================================= */
 (function setupAITeacherDisplayRenderer(){
