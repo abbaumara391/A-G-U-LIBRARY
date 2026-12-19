@@ -1862,18 +1862,18 @@ async function renderHtmlBook(area, url, title){
 
     let html = await response.text();
 
-    if(!html || !/<\\s*html[\\s>]/i.test(html)){
+    if(!html || !/<\s*html[\s>]/i.test(html)){
       throw new Error("The uploaded file does not appear to contain a valid HTML document.");
     }
 
     // Resolve relative images, stylesheets and scripts from the original file location.
     const base = document.createElement("base");
     base.href = url;
-    const headMatch = html.match(/<head(?:\\s[^>]*)?>/i);
+    const headMatch = html.match(/<head(?:\s[^>]*)?>/i);
 
     if(headMatch){
       const insertAt = headMatch.index + headMatch[0].length;
-      if(!/<base\\b/i.test(html)){
+      if(!/<base\b/i.test(html)){
         html = html.slice(0, insertAt) + base.outerHTML + html.slice(insertAt);
       }
     }else{
