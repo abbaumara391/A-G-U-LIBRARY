@@ -1657,21 +1657,7 @@ function renderResourceContent(resource){
     kind === "digital_book"
   ){
 
-    area.innerHTML = `
-
-      <iframe
-        class="digital-book-viewer"
-        src="${escapeAttr(url)}"
-        title="${escapeAttr(
-          resource.title ||
-          "A G U LIBRARY Digital Book"
-        )}"
-        loading="eager"
-        allowfullscreen>
-      </iframe>
-
-    `;
-
+    renderHtmlBook(area, url, resource.title);
     return;
 
   }
@@ -1840,6 +1826,87 @@ function renderResourceContent(resource){
       ),
       url
     );
+
+}
+
+
+/* =========================================================
+   HTML BOOK DELIVERY
+   Fetch the uploaded HTML as text and render it with srcdoc.
+   This works around storage/CDN responses that label HTML as
+   plain text, while preserving inline CSS and JavaScript.
+========================================================= */
+
+async function renderHtmlBook(area, url, title){
+
+  area.innerHTML = `
+    <div class="loading">
+      <div>
+        <div class="spinner"></div>
+        Opening your textbook...
+      </div>
+    </div>
+  `;
+
+  try{
+
+    const response = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      credentials: "omit"
+    });
+
+    if(!response.ok){
+      throw new Error("The textbook file returned HTTP " + response.status + ".");
+    }
+
+    let html = await response.text();
+
+    if(!html || !/<\\s*html[\\s>]/i.test(html)){
+      throw new Error("The uploaded file does not appear to contain a valid HTML document.");
+    }
+
+    // Resolve relative images, stylesheets and scripts from the original file location.
+    const base = document.createElement("base");
+    base.href = url;
+    const headMatch = html.match(/<head(?:\\s[^>]*)?>/i);
+
+    if(headMatch){
+      const insertAt = headMatch.index + headMatch[0].length;
+      if(!/<base\\b/i.test(html)){
+        html = html.slice(0, insertAt) + base.outerHTML + html.slice(insertAt);
+      }
+    }else{
+      html = "<head>" + base.outerHTML + "</head>" + html;
+    }
+
+    const frame = document.createElement("iframe");
+    frame.className = "digital-book-viewer";
+    frame.title = title || "A G U LIBRARY Digital Book";
+    frame.loading = "eager";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+    // No sandbox is applied: trusted administrator-published books need
+    // their scripts and browser storage for quizzes and reading progress.
+    frame.srcdoc = html;
+
+    area.replaceChildren(frame);
+
+  }catch(error){
+
+    console.error("HTML textbook delivery error:", error);
+
+    area.innerHTML = `
+      <div class="error-box">
+        <h2>Unable to display this textbook</h2>
+        <p>${escapeHTML(error.message || "The textbook could not be loaded.")}</p>
+        <p>Please check the file's public access and Storage CORS settings.</p>
+        <button type="button" onclick="openOriginal()">Open original file</button>
+      </div>
+    `;
+
+  }
 
 }
 
