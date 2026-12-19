@@ -619,17 +619,19 @@ Open HTML textbooks through the shared resource viewer.
 The viewer detects .html/.htm and displays the page in an iframe.
 ======================================================= */
 
-if (
-  type === "book" &&
-  /\.html?(?:[?#]|$)/i.test(
-    String(resource.file_url || resource.url || "")
-  )
-) {
-  window.open(
-    "resource-viewer.html?id=" + encodeURIComponent(resource.id),
-    "_blank",
-    "noopener,noreferrer"
-  );
+const resourceUrl = String(
+  resource.file_url || resource.url || ""
+).trim();
+
+const isHtmlFile = /\.html?(?:[?#]|$)/i.test(resourceUrl);
+
+// Route every HTML resource through the library reader, even if an
+// older record has a different type label. Use same-tab navigation
+// so Android browsers cannot silently block the viewer window.
+if (isHtmlFile) {
+  window.location.href =
+    "resource-viewer.html?id=" +
+    encodeURIComponent(resource.id);
   return;
 }
 
