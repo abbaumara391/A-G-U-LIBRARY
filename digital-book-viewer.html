@@ -10,7 +10,7 @@
   content="width=device-width, initial-scale=1.0"
 >
 
-<title>AGULIBRARY — Digital Book</title>
+<title>A G U LIBRARY — Digital Book</title>
 
 <style>
 
@@ -170,7 +170,7 @@ body {
   <div class="spinner"></div>
 
   <div>
-    Opening AGULIBRARY Digital Book...
+    Opening A G U LIBRARY Digital Book...
   </div>
 
 </div>
@@ -193,7 +193,7 @@ body {
 
 <iframe
   id="bookFrame"
-  title="AGULIBRARY Digital Book"
+  title="A G U LIBRARY Digital Book"
 ></iframe>
 
 <script>
@@ -201,7 +201,7 @@ body {
 "use strict";
 
 /* =========================================================
-   AGULIBRARY — DIGITAL BOOK VIEWER
+   A G U LIBRARY — DIGITAL BOOK VIEWER
    ========================================================= */
 
 const loading =
@@ -256,8 +256,10 @@ async function openDigitalBook() {
 
     try {
 
+      // Accept both legacy absolute URLs and the root-relative paths
+      // now stored by the administrator publishing workflow.
       parsedURL =
-        new URL(bookURL);
+        new URL(bookURL, window.location.origin);
 
     } catch (_) {
 
@@ -270,7 +272,7 @@ async function openDigitalBook() {
     }
 
     /*
-    Fetch the HTML file from Supabase
+    Fetch the HTML file from the same-origin Cloudflare Pages deployment
     as text.
     */
 
@@ -331,7 +333,7 @@ async function openDigitalBook() {
     style.css
     images/example.png
 
-    load from the Supabase book folder.
+    load from the published Books/ folder.
     */
 
     const baseTag =
@@ -393,7 +395,7 @@ async function openDigitalBook() {
   } catch (error) {
 
     console.error(
-      "AGULIBRARY Digital Book Viewer:",
+      "A G U LIBRARY Digital Book Viewer:",
       error
     );
 

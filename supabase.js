@@ -1,5 +1,5 @@
 /* =========================================================
-   AGULIBRARY — SUPABASE CLIENT
+   A G U LIBRARY — SUPABASE CLIENT
 ========================================================= */
 
 let supabaseClient = null;
@@ -41,7 +41,7 @@ function initSupabase() {
   ) {
 
     console.error(
-      "AGULIBRARY: Supabase library was not loaded."
+      "A G U LIBRARY: Supabase library was not loaded."
     );
 
     return null;
@@ -60,7 +60,7 @@ function initSupabase() {
   ) {
 
     console.error(
-      "AGULIBRARY: Supabase configuration is missing."
+      "A G U LIBRARY: Supabase configuration is missing."
     );
 
     return null;
@@ -81,7 +81,7 @@ function initSupabase() {
 
 
     /* -----------------------------------------------------
-       Make the client available to the rest of AGULIBRARY.
+       Make the client available to the rest of A G U LIBRARY.
 
        Your existing index.html uses:
 
@@ -101,7 +101,7 @@ function initSupabase() {
 
 
     console.log(
-      "AGULIBRARY: Supabase initialized successfully."
+      "A G U LIBRARY: Supabase initialized successfully."
     );
 
 
@@ -110,7 +110,7 @@ function initSupabase() {
   } catch (error) {
 
     console.error(
-      "AGULIBRARY: Supabase initialization failed:",
+      "A G U LIBRARY: Supabase initialization failed:",
       error
     );
 
