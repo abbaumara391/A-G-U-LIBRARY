@@ -892,8 +892,14 @@ function openResource(id){
  if(currentUser){recordRecent(id)}  
  const type=String(r.type||"").toLowerCase().trim();  
  if(type==="lesson"||type==="course"){location.href="lesson.html?id="+encodeURIComponent(r.id);return}  
- const url=r.file_url||r.url||"";  
+ const url=String(r.file_url||r.url||"").trim();  
  if(!url){alert("This resource does not have a file attached yet.");return}  
+ // Route uploaded HTML textbooks through the authenticated library reader.
+ // Do not open the public Storage URL directly: browsers may display its source.
+ if(/\.html?(?:[?#]|$)/i.test(url)){  
+   location.href="resource-viewer.html?id="+encodeURIComponent(r.id);  
+   return;  
+ }  
  window.open(url,"_blank","noopener,noreferrer");  
 }  
 function getSaved(){if(!currentUser)return[];try{return JSON.parse(localStorage.getItem(SAVED_KEY+"_"+currentUser.id)||"[]")}catch(e){return[]}}  
