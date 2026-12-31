@@ -36,7 +36,7 @@ async function publishDigitalBook(event) {
 
     /*
      * ------------------------------------------------------
-     * VERIFY THE SIGNED-IN AGULIBRARY USER
+     * VERIFY THE SIGNED-IN A G U LIBRARY USER
      * ------------------------------------------------------
      */
 
@@ -105,7 +105,7 @@ async function publishDigitalBook(event) {
 
     /*
      * ------------------------------------------------------
-     * VERIFY THAT THE USER IS AN AGULIBRARY ADMIN
+     * VERIFY THAT THE USER IS AN A G U LIBRARY ADMIN
      * ------------------------------------------------------
      */
 
@@ -238,7 +238,7 @@ async function publishDigitalBook(event) {
 
     /*
      * ------------------------------------------------------
-     * REQUIRE THE THREE AGULIBRARY BOOK FILES
+     * REQUIRE THE THREE A G U LIBRARY BOOK FILES
      * ------------------------------------------------------
      */
 
@@ -391,7 +391,7 @@ async function publishDigitalBook(event) {
 
       const githubBody = {
         message:
-          "AGULIBRARY: publish digital book " +
+          "A G U LIBRARY: publish digital book " +
           fileName,
         content:
           base64Content,
@@ -477,7 +477,7 @@ async function publishDigitalBook(event) {
   } catch (error) {
 
     console.error(
-      "AGULIBRARY digital book publishing error:",
+      "A G U LIBRARY digital book publishing error:",
       error
     );
 
