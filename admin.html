@@ -879,25 +879,10 @@ footer{
       style="margin-top:12px"
     >
 
-      <label for="digitalBookFiles">
-        Digital book files
-      </label>
-
-      <input
-        id="digitalBookFiles"
-        type="file"
-        multiple
-        accept=".html,.js,.css,.json,.png,.jpg,.jpeg,.webp,.gif,.svg,.ico,.mp3,.wav,.mp4,.webm,.pdf"
-      >
-
-      <div
-        class="small"
-        style="margin-top:8px"
-      >
-        Select all files that belong to the digital book,
-        such as <strong>index.html</strong>,
-        <strong>app.js</strong>,
-        <strong>data.js</strong>, CSS files and images.
+      <label for="digitalBookFiles">Complete HTML textbook</label>
+      <input id="digitalBookFiles" type="file" accept=".html,.htm,text/html" required>
+      <div class="small" style="margin-top:8px">
+        Upload one self-contained HTML file. The textbook must include its own styles, scripts, images and learning activities.
       </div>
 
 
