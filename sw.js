@@ -1,5 +1,5 @@
 /* =========================================================
-   AGULIBRARY — ANDROID / WEB PUSH SERVICE WORKER
+   A G U LIBRARY — ANDROID / WEB PUSH SERVICE WORKER
    ========================================================= */
 
 "use strict";
@@ -25,12 +25,12 @@ self.addEventListener("push", event => {
 
   const title =
     data.title ||
-    "AGULIBRARY";
+    "A G U LIBRARY";
 
   const message =
     data.message ||
     data.body ||
-    "You have a new notification from AGULIBRARY.";
+    "You have a new notification from A G U LIBRARY.";
 
   const notificationId =
     data.notificationId ||
