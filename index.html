@@ -2100,8 +2100,10 @@ d.textContent=String(text??"");
 }else{
 d.classList.add("ai-response");
 d.appendChild(renderTeacherMarkdown(text));
+if(id==="teacherChat"){
 const listen=document.createElement("button");listen.type="button";listen.className="speak-answer";listen.textContent="🔊 Listen";
 listen.addEventListener("click",()=>speakTeacherAnswer(text,listen));d.appendChild(listen);
+}
 }
 box.appendChild(d);
 if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([d]).catch(()=>{});
