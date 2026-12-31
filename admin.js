@@ -1236,410 +1236,55 @@ try {
 
 /* DIGITAL BOOK */  
 
-if (type === "digital_book") {  
-
-  let bookPath =  
-    $("bookPath")?.value.trim() || "";  
-
-  let bookEntry =  
-    $("bookEntry")?.value.trim() ||  
-    "index.html";  
-
-  const files =  
-    $("digitalBookFiles")?.files || [];  
-
-  bookPath =  
-    bookPath.replace(  
-      /^[\/\\]+|[\/\\]+$/g,  
-      ""  
-    );  
-
-  bookEntry =  
-    bookEntry.replace(  
-      /^[\/\\]+/,  
-      ""  
-    );  
-
-  if (!bookPath) {  
-
-    if (status) {  
-      status.textContent =  
-        "Please enter the digital book folder path.";  
-    }  
-
-    return;  
-  }  
-
-  if (!files.length) {  
-
-    if (status) {  
-      status.textContent =  
-        "Please select the digital book files.";  
-    }  
-
-    return;  
-  }  
-
-  if (!bookEntry) {  
-    bookEntry =  
-      "index.html";  
-  }  
-
-  /*  
-   * ------------------------------------------------------  
-   * REQUIRE THE THREE AGULIBRARY BOOK FILES  
-   * ------------------------------------------------------  
-   */  
-
-  const requiredFiles = [  
-    "index.html",  
-    "app.js",  
-    "data.js"  
-  ];  
-
-  const selectedNames =  
-    Array.from(files).map(  
-      file =>  
-        String(  
-          file.webkitRelativePath ||  
-          file.name ||  
-          ""  
-        )  
-          .replace(/\\/g, "/")  
-          .split("/")  
-          .pop()  
-    );  
-
-  for (  
-    const required of requiredFiles  
-  ) {  
-
-    if (  
-      !selectedNames.includes(  
-        required  
-      )  
-    ) {  
-
-      const message =  
-        `The digital book must contain ${required}.`;  
-
-      if (status) {  
-        status.textContent =  
-          message;  
-      }  
-
-      showMessage(  
-        message,  
-        "error"  
-      );  
-
-      return;  
-    }  
-  }  
-
-  /*  
-   * ------------------------------------------------------  
-   * CONVERT FILES TO BASE64  
-   * ------------------------------------------------------  
-   */  
-
-  const readFileAsDataURL =  
-    file =>  
-      new Promise(  
-        (resolve, reject) => {  
-
-          const reader =  
-            new FileReader();  
-
-          reader.onload =  
-            () =>  
-              resolve(  
-                String(  
-                  reader.result ||  
-                  ""  
-                )  
-              );  
-
-          reader.onerror =  
-            () =>  
-              reject(  
-                new Error(  
-                  "Could not read " +  
-                  file.name  
-                )  
-              );  
-
-          reader.readAsDataURL(  
-            file  
-          );  
-        }  
-      );  
-
-  if (status) {  
-    status.textContent =  
-      `Preparing digital book files... 0/${files.length}`;  
-  }  
-
-  const bookFiles = [];  
-
-  try {  
-
-    for (  
-      let i = 0;  
-      i < files.length;  
-      i++  
-    ) {  
-
-      const file =  
-        files[i];  
-
-      const relativePath =  
-        file.webkitRelativePath ||  
-        file.name;  
-
-      const cleanRelativePath =  
-        String(relativePath)  
-          .replace(/\\/g, "/")  
-          .replace(/^\/+/g, "")  
-          .split("/")  
-          .map(  
-            part =>  
-              part.replace(  
-                /[^a-zA-Z0-9._-]/g,  
-                "_"  
-              )  
-          )  
-          .join("/");  
-
-      const content =  
-        await readFileAsDataURL(  
-          file  
-        );  
-
-      bookFiles.push({  
-        name:  
-          cleanRelativePath,  
-
-        content:  
-          content  
-      });  
-
-      if (status) {  
-
-        status.textContent =  
-          `Preparing digital book files... ${i + 1}/${files.length}`;  
-      }  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * GET CURRENT ADMIN SESSION  
-     * ------------------------------------------------------  
-     */  
-
-    const sessionResult =  
-      await d.auth.getSession();  
-
-    if (sessionResult.error) {  
-      throw sessionResult.error;  
-    }  
-
-    const accessToken =  
-      sessionResult.data?.session  
-        ?.access_token;  
-
-    if (!accessToken) {  
-
-      throw new Error(  
-        "Administrator authentication session is unavailable. Please sign in again."  
-      );  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * PUBLISH THROUGH NETLIFY FUNCTION  
-     * ------------------------------------------------------  
-     */  
-
-    if (status) {  
-
-      status.textContent =  
-        "Publishing digital book to AGULIBRARY...";  
-    }  
-
-    const publishResponse =  
-      await fetch(  
-        "/.netlify/functions/publish-digital-book",  
-        {  
-          method: "POST",  
-
-          headers: {  
-            "Content-Type":  
-              "application/json",  
-
-            "Authorization":  
-              "Bearer " +  
-              accessToken  
-          },  
-
-          body:  
-            JSON.stringify({  
-
-              title:  
-                title,  
-
-              owner:  
-                "abbaumara391",  
-
-              repo:  
-                "AGU-LIBRARY",  
-
-              branch:  
-                "main",  
-
-              folder:  
-                bookPath,  
-
-              files:  
-                bookFiles  
-            })  
-        }  
-      );  
-
-    let publishData = {};  
-
-    try {  
-
-      publishData =  
-        await publishResponse.json();  
-
-    } catch (_) {  
-
-      publishData = {};  
-    }  
-
-    if (!publishResponse.ok) {  
-
-      throw new Error(  
-        publishData?.error ||  
-        publishData?.message ||  
-        "Digital book could not be published."  
-      );  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * NETLIFY BOOK URL  
-     * ------------------------------------------------------  
-     */  
-
-    const digitalBookURL =  
-      window.location.origin +  
-      "/" +  
-      bookPath +  
-      "/" +  
-      bookEntry;  
-
-    /*  
-     * ------------------------------------------------------  
-     * CREATE RESOURCE DATABASE RECORD  
-     * ------------------------------------------------------  
-     */  
-
-    const payload = {  
-
-      title:  
-        title,  
-
-      subject:  
-        category,  
-
-      level:  
-        level,  
-
-      class_level:  
-        classLevel,  
-
-      term:  
-        term,  
-
-      type:  
-        "digital_book",  
-
-      file_url:  
-        digitalBookURL,  
-
-      resource_category:  
-        category,  
-
-      folder_path:  
-        bookPath  
-    };  
-
-    const result =  
-      await d  
-        .from(TABLE)  
-        .insert(payload);  
-
-    if (result.error) {  
-      throw result.error;  
-    }  
-
-    /*  
-     * ------------------------------------------------------  
-     * SUCCESS  
-     * ------------------------------------------------------  
-     */  
-
-    if (status) {  
-
-      status.textContent =  
-        `✅ Digital book published successfully. ${files.length} file${files.length === 1 ? "" : "s"} published to GitHub.`;  
-    }  
-
-    showMessage(  
-      "Digital book published successfully.",  
-      "success"  
-    );  
-
-    $("uploadForm")?.reset();  
-
-    updateClassLevels();  
-
-    updateDigitalBookFields();  
-
-    await loadResources();  
-
-    return;  
-
-  } catch (  
-    digitalBookError  
-  ) {  
-
-    console.error(  
-      "AGULIBRARY digital book publishing error:",  
-      digitalBookError  
-    );  
-
-    if (status) {  
-
-      status.textContent =  
-        "❌ " +  
-        (  
-          digitalBookError.message ||  
-          "Digital book publishing failed."  
-        );  
-    }  
-
-    showMessage(  
-      digitalBookError.message ||  
-      "Digital book publishing failed.",  
-      "error"  
-    );  
-
-    return;  
-  }  
-}  
+if (type === "digital_book") {
+  const file = $("digitalBookFiles")?.files?.[0];
+  if (!file) {
+    if (status) status.textContent = "Please select one complete HTML textbook file.";
+    return;
+  }
+  const name = String(file.name || "").toLowerCase();
+  if (!name.endsWith(".html") && !name.endsWith(".htm")) {
+    throw new Error("Digital textbooks must be uploaded as a single .html or .htm file.");
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    throw new Error("This HTML textbook is larger than 25 MB. Reduce embedded media or optimise the file before uploading.");
+  }
+  if (status) status.textContent = "Uploading the complete HTML textbook...";
+  const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const filename = `books/${Date.now()}-${safe}`;
+  const up = await d.storage.from(BUCKET).upload(filename, file, {
+    upsert: false,
+    contentType: "text/html",
+    cacheControl: "3600"
+  });
+  if (up.error) throw up.error;
+  const url = d.storage.from(BUCKET).getPublicUrl(filename).data.publicUrl;
+  const payload = {
+    title,
+    subject: category,
+    level,
+    class_level: classLevel,
+    term,
+    type: "book",
+    file_url: url,
+    folder_path: filename,
+    resource_category: category,
+    education_stage: level,
+    parent_subject: category
+  };
+  const result = await d.from(TABLE).insert(payload);
+  if (result.error) {
+    await d.storage.from(BUCKET).remove([filename]);
+    throw result.error;
+  }
+  if (status) status.textContent = "Complete HTML textbook uploaded successfully.";
+  showMessage("Complete HTML textbook published successfully.", "success");
+  $("uploadForm")?.reset();
+  updateClassLevels();
+  updateDigitalBookFields();
+  await loadResources();
+  return;
+}
 
 /* NORMAL FILE */  
 
