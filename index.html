@@ -306,6 +306,32 @@ overflow:hidden;
 @media(max-width:700px){.exam-subject-picker{grid-template-columns:1fr 1fr}.exam-guideline-grid{grid-template-columns:1fr}.exam-id-row{flex-direction:column}.exam-registration-modal{padding:17px}}
 @media(max-width:430px){.exam-subject-picker{grid-template-columns:1fr}}
 .exam-guideline-real-image{width:100%;margin:15px 0;border:1px solid #d7e4de;border-radius:16px;background:#fff;overflow:hidden}.exam-guideline-real-image img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}@media(max-width:700px){.exam-guideline-real-image{border-radius:14px}.exam-guideline-real-image img{max-height:58vh}}
+
+/* Full-screen teacher workspace */
+.ai-panel{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;z-index:2147483000!important;background:#f7fcfa!important;border:0!important;border-radius:0!important;display:none;overflow:hidden!important;padding:0!important}
+.ai-panel.show{display:flex!important;flex-direction:column!important}
+.ai-head{min-height:72px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))!important;gap:10px!important;background:#e8f8f0!important;border-bottom:1px solid #d5eee1;box-shadow:0 3px 15px rgba(8,122,75,.06)}
+.ai-head-copy{min-width:0;flex:1}.ai-head strong{font-size:clamp(14px,3.8vw,18px)}.ai-head small{font-size:12px}
+.ai-back,.ai-close{flex:0 0 auto;border:0;background:#fff;color:#087a4b;border-radius:12px;width:42px;height:42px;font-size:24px;display:grid;place-items:center}
+.ai-welcome{padding:9px 16px;background:#fff;color:#60776c;font-size:12px;border-bottom:1px solid #e2eee7}
+.ai-panel .chat{flex:1 1 auto!important;min-height:0!important;width:100%!important;overflow-y:auto!important;overscroll-behavior:contain;padding:16px max(14px,calc((100vw - 820px)/2))!important;background:#f7fcfa!important}
+.ai-panel .msg{max-width:min(88%,760px);font-size:16px;line-height:1.65;padding:14px 16px;border-radius:18px;box-shadow:0 3px 12px rgba(12,65,42,.035)}
+.ai-panel .msg.user{margin-left:auto;border-bottom-right-radius:5px}.ai-panel .msg.ai-response{margin-right:auto;border-bottom-left-radius:5px}
+.ai-panel .msg .speak-answer{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 11px;border:1px solid #b9dccd;border-radius:10px;background:#f3faf6;color:#087a4b;font-weight:800;font-size:12px}
+.ai-panel .chat-input{width:100%;padding:10px max(12px,calc((100vw - 820px)/2)) calc(10px + env(safe-area-inset-bottom))!important;gap:8px!important;align-items:center;background:#fff!important;border-top:1px solid #dceee6!important}
+.ai-panel .chat-input input{height:52px;font-size:16px;border-radius:16px;outline:none}.ai-panel .chat-input input:focus{border-color:#087a4b;box-shadow:0 0 0 3px rgba(8,122,75,.1)}
+.ai-panel .chat-input button#teacherSend{min-width:78px;height:50px;border-radius:14px;padding:0 17px;transition:opacity .15s}.ai-panel .chat-input button:disabled{opacity:.55;cursor:not-allowed}
+.ai-panel .teacher-tool{height:46px;width:46px;flex:0 0 46px;border:1px solid #cfe5da;border-radius:14px;background:#f3faf6;color:#087a4b;font-size:20px}
+.ai-footnote{text-align:center;padding:5px 12px calc(7px + env(safe-area-inset-bottom));background:#fff;color:#7b8e84;font-size:10px}
+.teacher-setup{position:absolute;inset:72px 0 0;z-index:5;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(12,39,27,.45);backdrop-filter:blur(4px)}
+.teacher-setup.show{display:flex}.teacher-setup-card{width:min(100%,520px);max-height:100%;overflow:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.teacher-setup-card h2{margin:0 0 8px;color:#173b2d;font-size:23px}.teacher-setup-card p{color:#687c72;line-height:1.5;font-size:14px}
+.teacher-setup-card label{display:block;margin:13px 0 6px;color:#244b39;font-weight:800;font-size:13px}
+.teacher-setup-card input,.teacher-setup-card select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #cfe5da;border-radius:11px;background:#fff;color:#17352a}
+.teacher-setup-actions{display:flex;gap:9px;margin-top:18px}.teacher-setup-actions button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:850}
+.teacher-setup-actions .save{background:#087a4b;color:#fff}.teacher-setup-actions .later{background:#eef7f2;color:#315b46}
+@media(max-width:600px){.ai-head{min-height:66px}.ai-head img{width:42px;height:42px}.ai-panel .msg{max-width:94%;font-size:15.5px}.ai-panel .chat{padding:12px!important}.ai-panel .chat-input{padding-left:9px!important;padding-right:9px!important}.ai-panel .chat-input input{padding:10px}.ai-panel .chat-input button#teacherSend{min-width:68px;padding:0 12px}}
+
 </style>
 
 </head>  
@@ -432,19 +458,45 @@ overflow:hidden;
       <button class="security-card" type="button" id="securityChangePhone">📱<b>Change Your Phone Number</b><small>Update your phone number when supported by your account.</small></button>  
     </div>  
   </section>  
-</div>  <button id="aiTeacherLauncher" class="ai-launch" type="button" aria-expanded="false">  
-  <img src="./ai-teacher.jpg" alt="AI Learning Teacher"><span>AI LEARNING<br>TEACHER</span>  
-</button>  <section id="aiTeacherPanel" class="ai-panel" aria-hidden="true">  
-  <div class="ai-head">  
-    <img src="./ai-teacher.jpg" alt="AI Learning Teacher">  
-    <div><strong>AGULIBRARY AI Learning Teacher</strong><small>Teach • Explain • Practice • Guide</small></div>  
-    <button class="ai-close" id="closeTeacher" type="button">×</button>  
-  </div>  
-  <div id="teacherChat" class="chat">  
-    <div class="msg">Hello! 👋 I am your AGULIBRARY AI Learning Teacher. Ask me about a subject or topic and I will teach you step by step.</div>  
-  </div>  
-  <div class="chat-input"><input id="teacherInput" placeholder="Ask your AI Learning Teacher..." autocomplete="off"><button id="teacherSend" type="button">Send</button></div>  
-</section>  <section class="hero">  
+</div>
+<button id="aiTeacherLauncher" class="ai-launch" type="button" aria-expanded="false">
+  <img src="./ai-teacher.jpg" alt="AI Learning Teacher"><span>AI LEARNING<br>TEACHER</span>
+</button>
+<section id="aiTeacherPanel" class="ai-panel" aria-hidden="true">
+  <header class="ai-head">
+    <button class="ai-back" id="closeTeacher" type="button" aria-label="Back to AGULIBRARY">←</button>
+    <img src="./ai-teacher.jpg" alt="AI Learning Teacher">
+    <div class="ai-head-copy"><strong>AGULIBRARY AI Learning Teacher</strong><small>Teach • Explain • Practice • Guide</small></div>
+    <button class="ai-close" id="teacherCloseX" type="button" aria-label="Close teacher">×</button>
+  </header>
+  <div class="ai-welcome" id="teacherWelcome">Your personal learning space</div>
+  <div id="teacherChat" class="chat" aria-live="polite">
+    <div class="msg">Welcome! I can help you understand school subjects, practise and prepare for examinations. Let’s set up your learning profile first.</div>
+  </div>
+  <div class="chat-input" id="teacherComposer">
+    <button id="teacherMic" class="teacher-tool" type="button" aria-label="Speak your question" title="Speak your question">🎙️</button>
+    <input id="teacherInput" placeholder="Ask your AI Learning Teacher..." autocomplete="off" maxlength="4000">
+    <button id="teacherSend" type="button">Send</button>
+  </div>
+  <div class="ai-footnote">Educational questions only • For account or website help, contact Customer Support. <button id="teacherEditProfile" type="button" style="border:0;background:transparent;color:#087a4b;font-weight:800">Update learning profile</button></div>
+  <div id="teacherSetup" class="teacher-setup" role="dialog" aria-modal="true" aria-labelledby="teacherSetupTitle">
+    <div class="teacher-setup-card">
+      <h2 id="teacherSetupTitle">Let’s set up your learning profile</h2>
+      <p id="teacherSetupIntro">Confirm the name you want your teacher to use and select your current education level, class and term.</p>
+      <p>Registered account name: <strong id="teacherRegisteredName"></strong></p>
+      <label for="teacherPreferredName">What should your teacher call you?</label>
+      <input id="teacherPreferredName" maxlength="100" autocomplete="name">
+      <label for="teacherEducation">Education level</label>
+      <select id="teacherEducation"><option value="">Select education level</option><option>Early Years</option><option>Primary School</option><option>Junior Secondary School</option><option>Senior Secondary School</option><option>Tertiary / University</option><option>Adult / Independent Learning</option></select>
+      <label for="teacherClass">Class / year / level</label>
+      <input id="teacherClass" maxlength="80" placeholder="e.g. Primary 4, JSS 2, SSS 1, 200 Level">
+      <label for="teacherTerm">Current term / semester</label>
+      <select id="teacherTerm"><option value="">Select term / semester</option><option>First Term</option><option>Second Term</option><option>Third Term</option><option>First Semester</option><option>Second Semester</option><option>Not applicable</option></select>
+      <div class="teacher-setup-actions"><button id="teacherProfileSave" class="save" type="button">Save learning profile</button></div>
+      <p>Your teacher uses this information to adjust explanations. You can request a name change or update your learning level later. Please review your level every four months.</p>
+    </div>
+  </div>
+<section class="hero">  
   <div>  
     <div class="hero-title-row">  
       <span class="eyebrow">🌍 GLOBAL DIGITAL EDUCATION</span>  
@@ -1801,17 +1853,105 @@ document.getElementById("examSearch")?.addEventListener("input",()=>renderExamLi
 
 async function signOut(){try{localStorage.setItem("AGU_REQUIRE_FULL_LOGIN","1");if(client)await client.auth.signOut()}catch(e){}location.href="index.html"}
 
+let teacherBusy=false;
+let teacherProfile=null;
+let teacherRecognition=null;
+
+function teacherRegisteredName(){
+const meta=currentUser?.user_metadata||{};
+return String(meta.full_name||meta.name||[meta.first_name,meta.middle_name,meta.last_name].filter(Boolean).join(" ")||currentUser?.email?.split("@")[0]||"Student").trim();
+}
+function teacherProfileFromUser(){
+const m=currentUser?.user_metadata||{};
+return m.agu_teacher_profile&&typeof m.agu_teacher_profile==="object"?m.agu_teacher_profile:null;
+}
+function teacherSetupOpen(){
+const modal=document.getElementById("teacherSetup");
+if(!modal)return;
+const saved=teacherProfileFromUser();
+const registered=teacherRegisteredName();
+const parts=registered.split(/\s+/).filter(Boolean);
+document.getElementById("teacherRegisteredName").textContent=registered;
+document.getElementById("teacherPreferredName").value=saved?.preferred_name||registered;
+document.getElementById("teacherEducation").value=saved?.education_level||"";
+document.getElementById("teacherClass").value=saved?.class_level||"";
+document.getElementById("teacherTerm").value=saved?.term||"";
+document.getElementById("teacherSetupTitle").textContent=saved?"Update your learning profile":"Let’s set up your learning profile";
+document.getElementById("teacherSetupIntro").textContent=saved?"You can change your preferred name and learning level at any time.":"Please confirm the name you want your teacher to use and select your current education level, class and term.";
+modal.classList.add("show");
+}
+async function teacherSaveProfile(){
+if(!currentUser||!client){alert("Please sign in again to save your learning profile.");return}
+const preferred=document.getElementById("teacherPreferredName").value.trim();
+const education=document.getElementById("teacherEducation").value;
+const cls=document.getElementById("teacherClass").value.trim();
+const term=document.getElementById("teacherTerm").value;
+if(!preferred||!education||!cls||!term){alert("Please complete your preferred name, education level, class and term.");return}
+const prior=teacherProfileFromUser()||{};
+const profile={preferred_name:preferred,education_level:education,class_level:cls,term,profile_updated_at:new Date().toISOString(),profile_review_due_at:new Date(Date.now()+120*24*60*60*1000).toISOString()};
+const button=document.getElementById("teacherProfileSave");button.disabled=true;button.textContent="Saving…";
+try{
+const {error}=await client.auth.updateUser({data:{agu_teacher_profile:profile}});
+if(error)throw error;
+teacherProfile=profile;
+document.getElementById("teacherSetup").classList.remove("show");
+document.getElementById("teacherWelcome").textContent="Learning with "+preferred+" • "+education+" • "+cls+" • "+term;
+if(!prior.preferred_name)addChat("teacherChat","Welcome, "+preferred+"! I’ll teach at your selected level: "+education+", "+cls+", "+term+". You can ask about other education levels too. You can ask me to change your preferred name later, and please review your education level every four months.",false);
+}catch(e){alert("Your profile could not be saved: "+(e.message||"Please try again."))}
+finally{button.disabled=false;button.textContent="Save learning profile"}
+}
+function teacherMaybeReminder(){
+if(!teacherProfile)return;
+const due=teacherProfile.profile_review_due_at?new Date(teacherProfile.profile_review_due_at).getTime():0;
+if(due&&Date.now()>=due&&!sessionStorage.getItem("AGU_TEACHER_REVIEW_REMINDER")){
+sessionStorage.setItem("AGU_TEACHER_REVIEW_REMINDER","1");
+addChat("teacherChat","A friendly reminder: it has been about four months since your learning profile was last updated. Please review your education level, class and term so I can teach at the right level.",false);
+}
+}
+function toggleTeacher(show){
+const tp=document.getElementById("aiTeacherPanel"),tl=document.getElementById("aiTeacherLauncher");
+tp.classList.toggle("show",show);tp.setAttribute("aria-hidden",show?"false":"true");tl.setAttribute("aria-expanded",show?"true":"false");
+document.documentElement.style.overflow=show?"hidden":"";document.body.style.overflow=show?"hidden":"";
+if(show){if(!currentUser){window.location.href="auth.html";return}teacherProfile=teacherProfileFromUser();if(!teacherProfile||!teacherProfile.preferred_name||!teacherProfile.education_level||!teacherProfile.class_level||!teacherProfile.term)teacherSetupOpen();else{document.getElementById("teacherWelcome").textContent="Learning with "+teacherProfile.preferred_name+" • "+teacherProfile.education_level+" • "+teacherProfile.class_level+" • "+teacherProfile.term;teacherMaybeReminder()}document.getElementById("teacherInput").focus()}
+}
 function setupAI(){
 const tp=document.getElementById("aiTeacherPanel"),tl=document.getElementById("aiTeacherLauncher");
-const toggle=show=>{tp.classList.toggle("show",show);tp.setAttribute("aria-hidden",show?"false":"true");tl.setAttribute("aria-expanded",show?"true":"false");document.documentElement.style.overflow=show?"hidden":"";document.body.style.overflow=show?"hidden":""};
-tl.onclick=()=>toggle(!tp.classList.contains("show"));document.getElementById("closeTeacher").onclick=()=>toggle(false);
+tl.onclick=()=>toggleTeacher(!tp.classList.contains("show"));
+document.getElementById("closeTeacher").onclick=()=>toggleTeacher(false);
+document.getElementById("teacherCloseX").onclick=()=>toggleTeacher(false);
 document.getElementById("teacherSend").onclick=sendTeacher;
+document.getElementById("teacherProfileSave").onclick=teacherSaveProfile;
+document.getElementById("teacherEditProfile").onclick=teacherSetupOpen;
 document.getElementById("teacherInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();sendTeacher()}});
+document.getElementById("teacherMic").onclick=startTeacherVoiceInput;
 const supportToggle=document.getElementById("supportToggle");
-if(supportToggle){
-supportToggle.onclick=()=>{window.location.href="support.html"};
+if(supportToggle)supportToggle.onclick=()=>{window.location.href="support.html"};
 }
+function startTeacherVoiceInput(){
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Speech){alert("Voice input is not supported by this browser. You can still type your question.");return}
+if(teacherRecognition){teacherRecognition.stop();teacherRecognition=null;return}
+const rec=new Speech();teacherRecognition=rec;rec.lang=navigator.language||"en-US";rec.interimResults=true;rec.continuous=false;
+const input=document.getElementById("teacherInput"),mic=document.getElementById("teacherMic");mic.textContent="⏺";
+rec.onresult=e=>{let value="";for(let i=e.resultIndex;i<e.results.length;i++)value+=e.results[i][0].transcript;input.value=value};
+rec.onerror=()=>{mic.textContent="🎙️";teacherRecognition=null};
+rec.onend=()=>{mic.textContent="🎙️";teacherRecognition=null};
+rec.start();
 }
+function speakTeacherAnswer(text,button){
+if(!("speechSynthesis" in window)){alert("Speech playback is not supported on this device.");return}
+window.speechSynthesis.cancel();
+const utterance=new SpeechSynthesisUtterance(String(text||""));
+utterance.lang="en-GB";utterance.rate=0.82;utterance.pitch=1.12;utterance.volume=1;
+const voices=window.speechSynthesis.getVoices();
+const female=voices.find(v=>/female|woman|zira|susan|hazel|samantha|karen/i.test(v.name+" "+v.voiceURI)&&/^en/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+if(female)utterance.voice=female;
+button.textContent="🔊 Reading…";
+utterance.onend=()=>button.textContent="🔊 Listen";
+utterance.onerror=()=>button.textContent="🔊 Listen";
+window.speechSynthesis.speak(utterance);
+}
+
 function renderTeacherMarkdown(text){
 const source=String(text??"").replace(/\r\n?/g,"\n");
 const root=document.createElement("div");
@@ -1960,24 +2100,33 @@ d.textContent=String(text??"");
 }else{
 d.classList.add("ai-response");
 d.appendChild(renderTeacherMarkdown(text));
+const listen=document.createElement("button");listen.type="button";listen.className="speak-answer";listen.textContent="🔊 Listen";
+listen.addEventListener("click",()=>speakTeacherAnswer(text,listen));d.appendChild(listen);
 }
 box.appendChild(d);
 if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([d]).catch(()=>{});
 box.scrollTop=box.scrollHeight;
 }
-async function callAI(endpoint,message,conversation){
-const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,conversation,student_id:currentUser?.id||null})});
-if(!r.ok)throw new Error("AI service error");
+async function callAI(endpoint,message,conversation,extraHeaders={}){
+const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...extraHeaders},body:JSON.stringify({message,conversation,student_id:currentUser?.id||null})});
+if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.error||"AI service error")}
 const d=await r.json();return d.answer||d.message||d.response||"The AI returned no answer.";
 }
 async function sendTeacher(){
-const input=document.getElementById("teacherInput"),btn=document.getElementById("teacherSend"),m=input.value.trim();if(!m)return;
-addChat("teacherChat",m,true);input.value="";btn.disabled=true;teacherConversation.push({role:"user",content:m});
+const input=document.getElementById("teacherInput"),btn=document.getElementById("teacherSend"),mic=document.getElementById("teacherMic"),m=input.value.trim();
+if(!m||teacherBusy)return;
+if(!teacherProfile){teacherSetupOpen();return}
+teacherBusy=true;btn.disabled=true;input.disabled=true;mic.disabled=true;btn.textContent="Thinking…";
+addChat("teacherChat",m,true);input.value="";
+teacherConversation.push({role:"user",content:m});
 try{
-const answer=await callAI((window.AGU_CONFIG?.supabaseUrl||"").replace(/\/$/,"")+"/functions/v1/ai-learning-agent",m,teacherConversation);
+const {data:sessionData,error:sessionError}=await client.auth.getSession();
+if(sessionError||!sessionData?.session?.access_token)throw new Error("Your sign-in session has expired. Please sign in again.");
+const base=(window.AGU_CONFIG?.supabaseUrl||"").replace(/\/$/,"");
+const answer=await callAI(base+"/functions/v1/ai-learning-teacher-v2",m,teacherConversation,{"Authorization":"Bearer "+sessionData.session.access_token,"apikey":window.AGU_CONFIG?.supabaseAnonKey||""});
 addChat("teacherChat",answer,false);teacherConversation.push({role:"assistant",content:answer});
-}catch(e){addChat("teacherChat","The AI Learning Teacher interface is ready, but its secure AI backend endpoint still needs to be connected.",false)}
-btn.disabled=false;input.focus();
+}catch(e){addChat("teacherChat","I couldn’t prepare that answer. "+(e.message||"Please try again."),false)}
+finally{teacherBusy=false;btn.disabled=false;input.disabled=false;mic.disabled=false;btn.textContent="Send";input.focus()}
 }
 async function sendSupport(){
 const input=document.getElementById("supportInput"),btn=document.getElementById("supportSend"),m=input.value.trim();if(!m)return;
