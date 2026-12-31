@@ -790,13 +790,19 @@ function setupAguProfileCompletion(){const level=document.getElementById("aguCom
 async function init(){  
  document.documentElement.classList.add("agu-profile-checking");
  setText("year",new Date().getFullYear());  
- try{client=typeof getSupabase==="function"?getSupabase():null}catch(e){client=null}  
-  
- // The hard gate above runs before app.js. This second check protects  
- // against scripts/caches that bypass the preflight gate.  
- if(client && !(await enforceWebsiteLogin())) return;  
-  
- if(client) await loadSession();
+ try{client=typeof getSupabase==="function"?getSupabase():null}catch(e){client=null}
+ // Fail closed: never render the student dashboard if Supabase cannot initialise.
+ if(!client){
+  document.documentElement.classList.add("agu-profile-required");
+  window.location.replace("auth.html");
+  return;
+ }
+
+ // The hard gate above runs before app.js. This second check protects
+ // against scripts/caches that bypass the preflight gate.
+ if(!(await enforceWebsiteLogin())) return;
+
+ await loadSession();
  setupAguProfileCompletion();
  if(currentUser && !aguProfileIsComplete(studentProfile)){
   document.documentElement.classList.remove("agu-profile-checking");
