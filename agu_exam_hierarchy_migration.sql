@@ -1,4 +1,4 @@
--- AGULIBRARY Examination Hierarchy + Per-Examination Country Prices
+-- A G U LIBRARY Examination Hierarchy + Per-Examination Country Prices
 -- Safe migration: adds only the new examination hierarchy fields and
 -- connects country prices to a specific examination.
 
@@ -6,7 +6,7 @@ ALTER TABLE public.agu_examinations
   ADD COLUMN IF NOT EXISTS examination_board text,
   ADD COLUMN IF NOT EXISTS examination_type text;
 
--- The live price table already requires examination_id in some AGULIBRARY
+-- The live price table already requires examination_id in some A G U LIBRARY
 -- installations. Add it only when it is missing.
 ALTER TABLE public.agu_exam_country_prices
   ADD COLUMN IF NOT EXISTS examination_id uuid;
@@ -65,5 +65,5 @@ CREATE INDEX IF NOT EXISTS agu_examinations_hierarchy_idx
 
 -- NOTE:
 -- If your existing price table contains legacy rows with NULL examination_id,
--- leave them until you assign each row to an examination. New AGULIBRARY
+-- leave them until you assign each row to an examination. New A G U LIBRARY
 -- admin price records will always include examination_id.
