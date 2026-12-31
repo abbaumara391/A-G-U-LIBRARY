@@ -1916,7 +1916,7 @@ if(show){if(!currentUser){window.location.href="auth.html";return}teacherProfile
 }
 function setupAI(){
 const tp=document.getElementById("aiTeacherPanel"),tl=document.getElementById("aiTeacherLauncher");
-tl.onclick=()=>toggleTeacher(!tp.classList.contains("show"));
+tl.onclick=()=>{window.location.href="./ai-teacher.html"};
 document.getElementById("closeTeacher").onclick=()=>toggleTeacher(false);
 document.getElementById("teacherCloseX").onclick=()=>toggleTeacher(false);
 document.getElementById("teacherSend").onclick=sendTeacher;
