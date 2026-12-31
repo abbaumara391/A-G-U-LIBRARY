@@ -988,7 +988,7 @@ async function loadCurrentLesson(){
 
   currentLesson = data;
 
-  renderLesson();
+  await renderLesson();
 
   await loadLessonNavigation();
 
@@ -1001,7 +1001,7 @@ async function loadCurrentLesson(){
    RENDER LESSON
 ===================================================== */
 
-function renderLesson(){
+async function renderLesson(){
 
   const lesson =
     currentLesson;
@@ -1057,10 +1057,26 @@ function renderLesson(){
     "";
 
 
-  const fileUrl =
+  let fileUrl =
     lesson.file_url ||
     lesson.url ||
     "";
+
+  const storageMarker = "/storage/v1/object/public/agu-library/";
+  const storagePath = lesson.folder_path ||
+    (fileUrl.includes(storageMarker)
+      ? decodeURIComponent(fileUrl.split(storageMarker)[1].split("?")[0])
+      : "");
+
+  if (storagePath && client) {
+    const signed = await client.storage.from("agu-library").createSignedUrl(storagePath, 300);
+    if (signed.error) {
+      console.error("Lesson material access:", signed.error);
+      fileUrl = "";
+    } else {
+      fileUrl = signed.data.signedUrl;
+    }
+  }
 
 
   const box =
