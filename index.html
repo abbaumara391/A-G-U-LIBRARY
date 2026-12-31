@@ -876,12 +876,17 @@ function renderCards(cards){
  cards.forEach((c,i)=>grid.children[i].addEventListener("click",c.action));  
  showFlow();  
 }  
-function openLevelPage(main){  
- flow={main,level:"",area:"",subject:""};  
- setText("flowEyebrow",main.toUpperCase());  
- setText("flowTitle","Select education level");  
- setText("flowSubtitle",`Choose the education level for ${main}.`);  
- renderCards(EDUCATION_LEVELS.map(level=>({key:level,icon:"🎓",title:level,small:"Open learning areas",action:()=>openAreaPage(main,level)})));  
+function openLevelPage(main){
+ const registeredClass=String(studentProfile?.class_level||"").trim();
+ if(!registeredClass){
+  flow={main,level:"",area:"",subject:""};
+  setText("flowEyebrow",main.toUpperCase());
+  setText("flowTitle","Class information required");
+  setText("flowSubtitle","Your registered class is missing. Please contact AGULIBRARY support.");
+  renderCards([]);
+  return;
+ }
+ openAreaPage(main,registeredClass);
 }  
 function openAreaPage(main,level){  
   
@@ -957,7 +962,6 @@ function openResourcePage(main,level,area,subject){
 function backFlow(){  
  if(flow.subject){openSubjectPage(flow.main,flow.level,flow.area)}  
  else if(flow.area){openAreaPage(flow.main,flow.level)}  
- else if(flow.level){openLevelPage(flow.main)}  
  else document.getElementById("subjectFlow").classList.remove("show");  
 }  
 function resourceMatches(r){  
@@ -967,11 +971,12 @@ function resourceMatches(r){
  const subject=String(r.subject||r.subject_name||"").trim().toLowerCase();  
  const area=String(r.subject_area||"").trim().toLowerCase();  
  const parent=String(r.parent_subject||"").trim().toLowerCase();  
- const level=String(r.education_stage||r.level||r.class_level||"").trim().toLowerCase();  
+ const resourceClass=String(r.class_level||"").toLowerCase().replace(/[^a-z0-9]+/g,"");  
  const searchable=`${r.title||""} ${r.description||""} ${r.subject||""} ${r.subject_name||""} ${r.type||""} ${r.level||""} ${r.class_level||""} ${r.term||""}`.toLowerCase();  
  const subjectOK=subject===flow.subject.toLowerCase() || subject.includes(flow.subject.toLowerCase()) || area===flow.subject.toLowerCase();  
  const parentOK=!parent || parent===flow.main.toLowerCase();  
- const levelOK=!level || level===flow.level.toLowerCase() || level.includes(flow.level.toLowerCase()) || (flow.level.startsWith("Secondary") && /secondary|high school|sss|senior secondary/i.test(level)) || (flow.level.startsWith("University") && /university|tertiary|college/i.test(level)) || (flow.level.startsWith("Primary") && /primary|elementary/i.test(level));  
+ const expectedClass=String(flow.level||"").toLowerCase().replace(/[^a-z0-9]+/g,"");  
+ const levelOK=!!expectedClass && resourceClass===expectedClass;  
  return subjectOK && parentOK && levelOK && (!type||rType===type) && (!q||searchable.includes(q));  
 }  
 function renderLeafResources(){  
