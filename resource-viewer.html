@@ -10,7 +10,7 @@
   content="width=device-width,initial-scale=1"
 >
 
-<title>AGULIBRARY — Resource Viewer</title>
+<title>A G U LIBRARY — Resource Viewer</title>
 
 <style>
 
@@ -639,7 +639,7 @@ body{
     <div>
 
       <div class="brand-name">
-        AGULIBRARY
+        A G U LIBRARY
       </div>
 
       <div class="brand-subtitle">
@@ -732,11 +732,11 @@ body{
         id="viewerToolbarTitle"
         class="viewer-toolbar-title">
 
-        AGULIBRARY Resource Viewer
+        A G U LIBRARY Resource Viewer
 
       </div>
 
-      <!-- Resources stay inside the AGULIBRARY viewer. -->
+      <!-- Resources stay inside the A G U LIBRARY viewer. -->
 
     </div>
 
@@ -750,7 +750,7 @@ body{
 
           <div class="spinner"></div>
 
-          Loading AGULIBRARY resource...
+          Loading A G U LIBRARY resource...
 
         </div>
 
@@ -769,7 +769,7 @@ body{
 
 <footer class="viewer-footer">
 
-  <b>AGULIBRARY</b>
+  <b>A G U LIBRARY</b>
 
   — Global Digital Education Library
 
@@ -781,7 +781,7 @@ body{
 
   ©
   <span id="year"></span>
-  AGULIBRARY. All rights reserved.
+  A G U LIBRARY. All rights reserved.
 
 </footer>
 
@@ -994,7 +994,7 @@ async function loadResource(id){
   }
 
 
-  // The AGULIBRARY bucket is private. Resolve the stored object path
+  // The A G U LIBRARY bucket is private. Resolve the stored object path
   // to a short-lived signed URL instead of relying on getPublicUrl().
   const storagePath =
     data.folder_path ||
@@ -1041,9 +1041,9 @@ function displayResource(resource){
   document.title =
     (
       resource.title ||
-      "AGULIBRARY Resource"
+      "A G U LIBRARY Resource"
     ) +
-    " — AGULIBRARY";
+    " — A G U LIBRARY";
 
 
   const info =
@@ -1079,7 +1079,7 @@ function displayResource(resource){
   setText(
     "resourceDescription",
     resource.description ||
-    "Educational resource from AGULIBRARY."
+    "Educational resource from A G U LIBRARY."
   );
 
 
@@ -1139,7 +1139,7 @@ function displayResource(resource){
   setText(
     "viewerToolbarTitle",
     resource.title ||
-    "AGULIBRARY Resource Viewer"
+    "A G U LIBRARY Resource Viewer"
   );
 
 
@@ -1695,7 +1695,7 @@ function renderResourceContent(resource){
 
 
   console.log(
-    "AGULIBRARY viewer:",
+    "A G U LIBRARY viewer:",
     {
       type:resource.type,
       url:url,
@@ -1719,7 +1719,7 @@ function renderResourceContent(resource){
         src="${escapeAttr(url)}"
         title="${escapeAttr(
           resource.title ||
-          "AGULIBRARY Digital Book"
+          "A G U LIBRARY Digital Book"
         )}"
         loading="eager"
         allowfullscreen>
@@ -1747,7 +1747,7 @@ function renderResourceContent(resource){
         src="${escapeAttr(url)}"
         alt="${escapeAttr(
           resource.title ||
-          "AGULIBRARY Image"
+          "A G U LIBRARY Image"
         )}"
         loading="eager"
         onerror="resourceLoadFailed()"
@@ -1816,7 +1816,7 @@ function renderResourceContent(resource){
         </h2>
 
         <p>
-          Listen to this AGULIBRARY
+          Listen to this A G U LIBRARY
           educational audio resource.
         </p>
 
@@ -1888,7 +1888,7 @@ function renderResourceContent(resource){
 
 
 /* =========================================================
-   PDF.JS — RENDER PDF PAGES INSIDE AGULIBRARY
+   PDF.JS — RENDER PDF PAGES INSIDE A G U LIBRARY
 ========================================================= */
 
 let aguPdfDocument = null;
@@ -1941,8 +1941,8 @@ async function renderPDFInsideLibrary(url, area){
       await drawPDFPages();
     });
   }catch(error){
-    console.error("AGULIBRARY PDF.js error:", error);
-    showPDFError("This PDF could not be displayed inside AGULIBRARY. The file may be damaged or temporarily unavailable.");
+    console.error("A G U LIBRARY PDF.js error:", error);
+    showPDFError("This PDF could not be displayed inside A G U LIBRARY. The file may be damaged or temporarily unavailable.");
   }
 }
 
@@ -2687,7 +2687,7 @@ function showError(message){
       ⚠️
 
       <h2>
-        AGULIBRARY
+        A G U LIBRARY
       </h2>
 
       <p>
@@ -2698,7 +2698,7 @@ function showError(message){
         type="button"
         onclick="goBack()">
 
-        ← Return to AGULIBRARY
+        ← Return to A G U LIBRARY
 
       </button>
 
