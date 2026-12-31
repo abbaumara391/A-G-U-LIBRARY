@@ -968,10 +968,10 @@ const url =
           style="display:flex;gap:8px;flex-wrap:wrap">  
 
           ${  
-            url  
+            (url || path)  
               ? `<a  
                    class="btn blue"  
-                   href="${esc(url)}"  
+                   href="${path && r.id ? "resource-viewer.html?id=" + encodeURIComponent(r.id) : esc(url)}"  
                    target="_blank"  
                    rel="noopener">  
                    Open  
