@@ -359,6 +359,54 @@ body{
 }
 
 /* =========================================================
+   IN-APP PDF.JS VIEWER
+========================================================= */
+.pdf-reader{
+  width:100%;
+  min-width:0;
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.pdf-reader-toolbar{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:12px;
+  background:#fff;
+  border:1px solid #dceee6;
+  border-radius:12px;
+}
+.pdf-reader-status{font-size:13px;font-weight:800;color:#315b49}
+.pdf-reader-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pdf-reader-controls button{
+  border:1px solid #bcdccc;background:#f7fcf9;color:#087a4b;
+  border-radius:9px;padding:8px 11px;font-weight:800;cursor:pointer
+}
+.pdf-reader-controls button:disabled{opacity:.45;cursor:not-allowed}
+.pdf-pages{width:100%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pdf-page{
+  display:block;width:auto;max-width:100%;height:auto;
+  background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.12)
+}
+.pdf-loading,.pdf-error{
+  width:100%;padding:28px 16px;text-align:center;background:#fff;
+  border:1px solid #dceee6;border-radius:14px;color:#456459
+}
+.pdf-error{color:#a92727;border-color:#f0cccc}
+@media(max-width:700px){
+  .pdf-reader-toolbar{align-items:flex-start}
+  .pdf-reader-controls{width:100%;justify-content:space-between}
+  .pdf-pages{gap:9px}
+}
+
+/* =========================================================
    FILE FALLBACK
 ========================================================= */
 
@@ -747,6 +795,7 @@ body{
 <script src="config.js"></script>
 
 <script src="supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 
 <script>
@@ -1813,19 +1862,7 @@ function renderResourceContent(resource){
     kind === "pdf"
   ){
 
-    area.innerHTML = `
-
-      <iframe
-        class="viewer-pdf"
-        src="${escapeAttr(url)}"
-        title="${escapeAttr(
-          resource.title ||
-          "AGULIBRARY PDF"
-        )}">
-      </iframe>
-
-    `;
-
+    renderPDFInsideLibrary(url, area);
     return;
 
   }
@@ -1847,6 +1884,111 @@ function renderResourceContent(resource){
       url
     );
 
+}
+
+
+/* =========================================================
+   PDF.JS — RENDER PDF PAGES INSIDE AGULIBRARY
+========================================================= */
+
+let aguPdfDocument = null;
+let aguPdfScale = 1;
+
+async function renderPDFInsideLibrary(url, area){
+  area.innerHTML = `
+    <div class="pdf-reader">
+      <div class="pdf-reader-toolbar">
+        <div class="pdf-reader-status" id="pdfReaderStatus">Loading PDF...</div>
+        <div class="pdf-reader-controls">
+          <button type="button" id="pdfZoomOut" aria-label="Zoom out">−</button>
+          <button type="button" id="pdfZoomReset">Fit width</button>
+          <button type="button" id="pdfZoomIn" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="pdf-pages" id="pdfPages">
+        <div class="pdf-loading">Preparing your document...</div>
+      </div>
+    </div>
+  `;
+
+  if(!window.pdfjsLib){
+    showPDFError("The PDF reader could not load. Please check your internet connection and try again.");
+    return;
+  }
+
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  try{
+    const loadingTask = window.pdfjsLib.getDocument({
+      url,
+      withCredentials:false
+    });
+    aguPdfDocument = await loadingTask.promise;
+    aguPdfScale = 1;
+    await drawPDFPages();
+
+    document.getElementById("pdfZoomIn")?.addEventListener("click", async()=>{
+      aguPdfScale = Math.min(2.5, aguPdfScale + 0.15);
+      await drawPDFPages();
+    });
+    document.getElementById("pdfZoomOut")?.addEventListener("click", async()=>{
+      aguPdfScale = Math.max(0.5, aguPdfScale - 0.15);
+      await drawPDFPages();
+    });
+    document.getElementById("pdfZoomReset")?.addEventListener("click", async()=>{
+      aguPdfScale = 1;
+      await drawPDFPages();
+    });
+  }catch(error){
+    console.error("AGULIBRARY PDF.js error:", error);
+    showPDFError("This PDF could not be displayed inside AGULIBRARY. The file may be damaged or temporarily unavailable.");
+  }
+}
+
+async function drawPDFPages(){
+  if(!aguPdfDocument) return;
+  const pagesArea = document.getElementById("pdfPages");
+  const status = document.getElementById("pdfReaderStatus");
+  if(!pagesArea || !status) return;
+
+  pagesArea.innerHTML = "";
+  status.textContent = "Rendering " + aguPdfDocument.numPages + " page(s)...";
+
+  const availableWidth = Math.max(280, pagesArea.clientWidth || window.innerWidth - 48);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  for(let pageNumber=1; pageNumber<=aguPdfDocument.numPages; pageNumber++){
+    const page = await aguPdfDocument.getPage(pageNumber);
+    const baseViewport = page.getViewport({scale:1});
+    const fitScale = Math.min(1.8, (availableWidth - 4) / baseViewport.width);
+    const viewport = page.getViewport({scale:fitScale * aguPdfScale});
+    const canvas = document.createElement("canvas");
+    canvas.className = "pdf-page";
+    canvas.setAttribute("aria-label", "PDF page " + pageNumber);
+    const context = canvas.getContext("2d", {alpha:false});
+    canvas.width = Math.floor(viewport.width * dpr);
+    canvas.height = Math.floor(viewport.height * dpr);
+    canvas.style.width = Math.floor(viewport.width) + "px";
+    canvas.style.height = Math.floor(viewport.height) + "px";
+    pagesArea.appendChild(canvas);
+
+    await page.render({
+      canvasContext:context,
+      viewport,
+      transform:dpr !== 1 ? [dpr,0,0,dpr,0,0] : null
+    }).promise;
+  }
+
+  status.textContent = aguPdfDocument.numPages + " page(s) · Scroll to read";
+}
+
+function showPDFError(message){
+  const pagesArea = document.getElementById("pdfPages");
+  const status = document.getElementById("pdfReaderStatus");
+  if(status) status.textContent = "PDF unavailable";
+  if(pagesArea) pagesArea.innerHTML =
+    '<div class="pdf-error">' + escapeHTML(message) + '</div>';
 }
 
 
