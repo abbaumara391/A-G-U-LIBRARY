@@ -948,14 +948,24 @@ function renderLeafResources(){
  }).join("");  
  grid.querySelectorAll("[data-resource]").forEach(btn=>btn.addEventListener("click",()=>openResource(btn.dataset.resource)));  
 }  
-function openResource(id){  
- const r=allResources.find(x=>String(x.id)===String(id));if(!r)return;  
- if(currentUser){recordRecent(id)}  
- const type=String(r.type||"").toLowerCase().trim();  
- if(type==="lesson"||type==="course"){location.href="lesson.html?id="+encodeURIComponent(r.id);return}  
- const url=r.file_url||r.url||"";  
- if(!url){alert("This resource does not have a file attached yet.");return}  
- window.open(url,"_blank","noopener,noreferrer");  
+async function openResource(id){
+ const r=allResources.find(x=>String(x.id)===String(id));if(!r)return;
+ if(currentUser){recordRecent(id)}
+ const type=String(r.type||"").toLowerCase().trim();
+ if(type==="lesson"||type==="course"){location.href="lesson.html?id="+encodeURIComponent(r.id);return}
+ const url=r.file_url||r.url||"";
+ if(!url){alert("This resource does not have a file attached yet.");return}
+ try{
+  let safeUrl=url;
+  const marker="/storage/v1/object/public/agu-library/";
+  const path=r.folder_path||(url.includes(marker)?decodeURIComponent(url.split(marker)[1].split("?")[0]):"");
+  if(path){
+   const signed=await client.storage.from("agu-library").createSignedUrl(path,300);
+   if(signed.error)throw signed.error;
+   safeUrl=signed.data.signedUrl;
+  }
+  window.open(safeUrl,"_blank","noopener,noreferrer");
+ }catch(e){console.error("Resource access:",e);alert("This resource could not be opened. Please check your access or contact support.")}
 }  
 function getSaved(){if(!currentUser)return[];try{return JSON.parse(localStorage.getItem(SAVED_KEY+"_"+currentUser.id)||"[]")}catch(e){return[]}}  
 function getRecent(){if(!currentUser)return[];try{return JSON.parse(localStorage.getItem(RECENT_KEY+"_"+currentUser.id)||"[]")}catch(e){return[]}}  
