@@ -849,7 +849,7 @@ async function loadResources(){
   }
   const r=await client.from("resources").select("*").order("created_at",{ascending:false});
   if(r.error)throw r.error;
-  allResources=r.data||[];
+  const normalizeClass=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g,"");const studentClass=normalizeClass(studentProfile.class_level);allResources=(r.data||[]).filter(resource=>normalizeClass(resource.class_level)===studentClass);
  }catch(e){console.warn("Resources:",e);allResources=[];}
  updateStudentStats();
 }  
