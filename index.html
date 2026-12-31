@@ -2108,7 +2108,7 @@ if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([d]).catch(()=>{
 box.scrollTop=box.scrollHeight;
 }
 async function callAI(endpoint,message,conversation,extraHeaders={}){
-const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...extraHeaders},body:JSON.stringify({message,conversation,student_id:currentUser?.id||null})});
+const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...extraHeaders},body:JSON.stringify({message,conversation,student_id:currentUser?.id||null,student_profile:teacherProfile||{}})});
 if(!r.ok){const data=await r.json().catch(()=>({}));throw new Error(data.error||"AI service error")}
 const d=await r.json();return d.answer||d.message||d.response||"The AI returned no answer.";
 }
