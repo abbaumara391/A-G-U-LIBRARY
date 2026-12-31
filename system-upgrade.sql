@@ -1,4 +1,4 @@
--- AGULIBRARY SAFE SYSTEM UPGRADE
+-- A G U LIBRARY SAFE SYSTEM UPGRADE
 -- Adds student registry, admin->student notifications, and student invitations support.
 -- Does NOT alter the existing resources/admin_users tables.
 
