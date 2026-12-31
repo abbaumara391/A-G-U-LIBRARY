@@ -1,5 +1,5 @@
 /* =========================================================
-AGULIBRARY — COMPLETE ADMIN.JS
+A G U LIBRARY — COMPLETE ADMIN.JS
 Resource classification:
 
 Subject
@@ -29,7 +29,7 @@ let examCertificates = [];
 let mfaOpen = false;
 
 /* =========================================================
-   AGULIBRARY EXAMINATION HIERARCHY
+   A G U LIBRARY EXAMINATION HIERARCHY
 
    Registration PRICE hierarchy:
    Education Level → Board / Organization → Examination Type
@@ -1047,7 +1047,7 @@ resource.title ||
 
 if (
 !confirm(
-`Delete "${title}"?\n\nThis action removes the published resource from AGULIBRARY. It cannot be undone.`
+`Delete "${title}"?\n\nThis action removes the published resource from A G U LIBRARY. It cannot be undone.`
 )
 ) {
 return;
@@ -1422,7 +1422,7 @@ await loadResources();
 } catch (err) {
 
 console.error(  
-  "AGULIBRARY upload error:",  
+  "A G U LIBRARY upload error:",  
   err  
 );  
 
@@ -1550,7 +1550,7 @@ new Error(
 
 /*
 
-AGULIBRARY ANDROID / WEB PUSH
+A G U LIBRARY ANDROID / WEB PUSH
 
 Sends the already-created notification to the student's
 registered Android/browser push subscriptions.
@@ -1702,7 +1702,7 @@ return {
 */  
 
 console.warn(  
-  "AGULIBRARY Android push notification could not be sent:",  
+  "A G U LIBRARY Android push notification could not be sent:",  
   error  
 );  
 
@@ -1788,7 +1788,7 @@ for (
 
   /*  
      FIRST:  
-     Save the permanent AGULIBRARY notification.  
+     Save the permanent A G U LIBRARY notification.  
   */  
 
   await insertNotification(  
@@ -1859,7 +1859,7 @@ if (pushSent === sent) {
 } catch (e) {
 
 console.error(  
-  "AGULIBRARY notification error:",  
+  "A G U LIBRARY notification error:",  
   e  
 );  
 
@@ -1974,7 +1974,7 @@ async function ensureQuestionExamSelectLoaded() {
       select.value = previousValue;
     }
   } catch (error) {
-    console.error("AGULIBRARY question examination selector error:", error);
+    console.error("A G U LIBRARY question examination selector error:", error);
     select.innerHTML = '<option value="">Unable to load examinations</option>';
   } finally {
     select.disabled = false;
@@ -2107,7 +2107,7 @@ renderRegistrations();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY registration loading error:",  
+  "A G U LIBRARY registration loading error:",  
   error  
 );  
 
@@ -2357,7 +2357,7 @@ await loadRegistrations();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY registration status update error:",  
+  "A G U LIBRARY registration status update error:",  
   error  
 );  
 
@@ -2483,7 +2483,7 @@ list.innerHTML =
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY examination loading error:",  
+  "A G U LIBRARY examination loading error:",  
   error  
 );  
 
@@ -2511,7 +2511,7 @@ $("questionExamSelect")?.value?.trim() || "";
 if (!list) {
 
 console.warn(  
-  "AGULIBRARY: adminQuestionList was not found."  
+  "A G U LIBRARY: adminQuestionList was not found."  
 );  
 
 return;
@@ -2557,7 +2557,7 @@ const questions =
   result.data || [];  
 
 console.log(  
-  "AGULIBRARY questions loaded:",  
+  "A G U LIBRARY questions loaded:",  
   questions  
 );  
 
@@ -2895,7 +2895,7 @@ list
         } catch (error) {  
 
           console.error(  
-            "AGULIBRARY question deletion error:",  
+            "A G U LIBRARY question deletion error:",  
             error  
           );  
 
@@ -2914,7 +2914,7 @@ list
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY question loading error:",  
+  "A G U LIBRARY question loading error:",  
   error  
 );  
 
@@ -3087,7 +3087,7 @@ await loadQuestionsForSelectedExam();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY question save error:",  
+  "A G U LIBRARY question save error:",  
   error  
 );  
 
@@ -3110,7 +3110,7 @@ showMessage(
 }
 }
 /* =========================================================
-AGULIBRARY — EXAMINATION GLOBAL SETTINGS
+A G U LIBRARY — EXAMINATION GLOBAL SETTINGS
 Uses the actual agu_exam_settings database columns.
 ========================================================= */
 
@@ -3183,7 +3183,7 @@ if (status) {
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY examination settings load error:",  
+  "A G U LIBRARY examination settings load error:",  
   error  
 );  
 
@@ -3259,7 +3259,7 @@ await loadExamSettings();
 } catch (error) {
 
 console.error(  
-  "AGULIBRARY examination settings save error:",  
+  "A G U LIBRARY examination settings save error:",  
   error  
 );  
 
@@ -3449,7 +3449,7 @@ if (!id) {
 } catch (e) {
 
 console.error(  
-  "AGULIBRARY examination save error:",  
+  "A G U LIBRARY examination save error:",  
   e  
 );  
 
@@ -3474,7 +3474,7 @@ showMessage(
 
 
 /* =========================================================
-AGULIBRARY — EXAMINATION REGISTRATION COUNTRY PRICES
+A G U LIBRARY — EXAMINATION REGISTRATION COUNTRY PRICES
 The live database table uses:
   id
   country_code
@@ -3485,7 +3485,7 @@ The live database table uses:
 
 IMPORTANT:
 Do not request currency_symbol from Supabase. Some existing
-AGULIBRARY installations do not have that database column.
+A G U LIBRARY installations do not have that database column.
 The currency symbol is derived locally from the selected country
 and displayed without requiring a currency_symbol database column.
 ========================================================= */
@@ -3688,7 +3688,7 @@ async function loadExamPrices() {
     list.querySelectorAll(".agu-toggle-exam-price").forEach(button => button.onclick = () => toggleExamPrice(button.dataset.id, button.dataset.enabled !== "true"));
     list.querySelectorAll(".agu-delete-exam-price").forEach(button => button.onclick = () => deleteExamPrice(button.dataset.id, button.dataset.country || "this country"));
   } catch (error) {
-    console.error("AGULIBRARY examination price loading error:", error);
+    console.error("A G U LIBRARY examination price loading error:", error);
     list.innerHTML = `<div class="empty">❌ Unable to load examination registration prices.<br><small>${esc(error.message || "Database error")}</small></div>`;
   }
 }
@@ -3744,7 +3744,7 @@ async function saveExamPrice() {
     clearExamPriceForm();
     await loadExamPrices();
   } catch (error) {
-    console.error("AGULIBRARY examination price save error:", error);
+    console.error("A G U LIBRARY examination price save error:", error);
     if (status) status.textContent = "❌ " + (error.message || "Unable to save examination registration price.");
     showMessage(error.message || "Unable to save examination registration price.", "error");
   }
@@ -3777,7 +3777,7 @@ async function toggleExamPrice(id, enabled) {
     await loadExamPrices();
 
   } catch (error) {
-    console.error("AGULIBRARY examination price status error:", error);
+    console.error("A G U LIBRARY examination price status error:", error);
 
     showMessage(
       error.message || "Unable to change examination price status.",
@@ -3817,7 +3817,7 @@ async function deleteExamPrice(id, countryName) {
     await loadExamPrices();
 
   } catch (error) {
-    console.error("AGULIBRARY examination price delete error:", error);
+    console.error("A G U LIBRARY examination price delete error:", error);
 
     showMessage(
       error.message || "Unable to delete examination registration price.",
@@ -4001,7 +4001,7 @@ if (
   await d.auth.signOut();  
 
   showLoginMessage(  
-    "This account is not authorized as an AGULIBRARY administrator.",  
+    "This account is not authorized as an A G U LIBRARY administrator.",  
     "error"  
   );  
 
@@ -4077,7 +4077,7 @@ if (
   await d.auth.signOut();  
 
   throw new Error(  
-    "This account is not authorized as an AGULIBRARY administrator."  
+    "This account is not authorized as an A G U LIBRARY administrator."  
   );  
 }  
 
