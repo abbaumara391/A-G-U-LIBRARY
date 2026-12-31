@@ -809,7 +809,7 @@ async function loadSession(){
   if(currentUser){  
    let name=currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email?.split("@")[0]||"Student";  
    try{  
-    const p=await client.from("student_profiles").select("first_name,last_name,education_level,class_level").eq("id",currentUser.id).maybeSingle();
+    const p=await client.from("student_profiles").select("first_name,last_name,phone,date_of_birth,gender,education_level,class_level,full_name,email").eq("id",currentUser.id).maybeSingle();
     if(!p.error&&p.data){studentProfile=p.data;const n=[p.data.first_name,p.data.last_name].filter(Boolean).join(" ").trim();if(n)name=n;setText("profileEducationLevel",p.data.education_level||"Not set");setText("profileClassLevel",p.data.class_level||"Not set")}  
    }catch(e){}  
    setText("accountName",name);setText("accountEmail",currentUser.email||"");  
