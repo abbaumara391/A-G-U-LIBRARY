@@ -21,7 +21,7 @@ window.MathJax={
 *{box-sizing:border-box}  
 html{scroll-behavior:smooth}  
 body{margin:0;background:#f4fbf7;color:#17352a;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}  
-html.agu-auth-pending body{visibility:hidden!important}html.agu-auth-ready body{visibility:visible!important}  
+html.agu-auth-pending body,html.agu-profile-checking body,html.agu-profile-required body{visibility:hidden!important}html.agu-auth-ready body{visibility:visible!important}html.agu-profile-required #aguProfileCompletionGate{visibility:visible!important}  
 button,input,select{font:inherit}  
 button,a{cursor:pointer}  
 .nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:18px;padding:12px 5%;background:rgba(255,255,255,.97);border-bottom:1px solid #dceee6;box-shadow:0 5px 22px rgba(8,122,75,.07);backdrop-filter:blur(12px)}  
@@ -783,9 +783,10 @@ const AGU_PROFILE_CLASSES={"Early Years":["Nursery 1","Nursery 2","Kindergarten"
 function aguSetCompletionClasses(level,selected){const el=document.getElementById("aguCompleteClass");if(!el)return;el.innerHTML='<option value="">Select current class / level</option>';(AGU_PROFILE_CLASSES[level]||[]).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});el.disabled=!(AGU_PROFILE_CLASSES[level]||[]).length;if(selected)el.value=selected}
 function aguProfileIsComplete(p){return !!(p&&p.first_name?.trim()&&p.last_name?.trim()&&p.phone?.trim()&&p.date_of_birth&&p.gender&&p.education_level&&p.class_level)}
 function aguShowProfileGate(p){const gate=document.getElementById("aguProfileCompletionGate");if(!gate)return;const m=currentUser?.user_metadata||{};const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v};set("aguCompleteFirst",p?.first_name||m.first_name||"");set("aguCompleteLast",p?.last_name||m.last_name||"");set("aguCompletePhone",p?.phone||currentUser?.phone||"");set("aguCompleteDob",p?.date_of_birth||m.date_of_birth||"");set("aguCompleteGender",p?.gender||m.gender||"");set("aguCompleteLevel",p?.education_level||m.education_level||"");aguSetCompletionClasses(document.getElementById("aguCompleteLevel").value,p?.class_level||m.class_level||"");gate.classList.add("show");document.body.style.overflow="hidden"}
-function aguHideProfileGate(){document.getElementById("aguProfileCompletionGate")?.classList.remove("show");document.body.style.overflow=""}
+function aguHideProfileGate(){document.getElementById("aguProfileCompletionGate")?.classList.remove("show");document.body.style.overflow="";document.documentElement.classList.remove("agu-profile-required")}
 function setupAguProfileCompletion(){const level=document.getElementById("aguCompleteLevel");level?.addEventListener("change",()=>aguSetCompletionClasses(level.value,""));document.getElementById("aguCompletionForm")?.addEventListener("submit",async e=>{e.preventDefault();const error=document.getElementById("aguCompletionError"),button=document.getElementById("aguCompletionSave");error.style.display="none";const v={first_name:document.getElementById("aguCompleteFirst").value.trim(),last_name:document.getElementById("aguCompleteLast").value.trim(),phone:document.getElementById("aguCompletePhone").value.trim(),date_of_birth:document.getElementById("aguCompleteDob").value,gender:document.getElementById("aguCompleteGender").value,education_level:level.value,class_level:document.getElementById("aguCompleteClass").value};if(!v.class_level){error.textContent="Please select your current class.";error.style.display="block";return}button.disabled=true;button.textContent="Saving...";try{const r=await client.from("student_profiles").update({...v,full_name:[v.first_name,v.last_name].join(" "),email:currentUser.email,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("*").single();if(r.error)throw r.error;studentProfile=r.data;if(!aguProfileIsComplete(studentProfile))throw new Error("The profile was saved but still appears incomplete. Please contact the administrator.");aguHideProfileGate();setText("profileName",studentProfile.full_name);setText("heroStudentName",studentProfile.full_name);await loadResources();alert("Your student profile is complete. Welcome to AGULIBRARY!")}catch(err){console.error("Mandatory profile completion:",err);error.textContent=err.message||"Unable to save your profile. Please try again.";error.style.display="block"}finally{button.disabled=false;button.textContent="Save profile and continue"}})}
 async function init(){  
+ document.documentElement.classList.add("agu-profile-checking");
  setText("year",new Date().getFullYear());  
  try{client=typeof getSupabase==="function"?getSupabase():null}catch(e){client=null}  
   
@@ -795,7 +796,13 @@ async function init(){
   
  if(client) await loadSession();
  setupAguProfileCompletion();
- if(currentUser && !aguProfileIsComplete(studentProfile)){aguShowProfileGate(studentProfile);return;}
+ if(currentUser && !aguProfileIsComplete(studentProfile)){
+  document.documentElement.classList.remove("agu-profile-checking");
+  document.documentElement.classList.add("agu-profile-required");
+  aguShowProfileGate(studentProfile);
+  return;
+ }
+ document.documentElement.classList.remove("agu-profile-checking");
  await loadResources();  
  setupHierarchy();  
  setupExamRegistrationFlow();  
