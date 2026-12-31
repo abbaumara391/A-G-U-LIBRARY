@@ -7,7 +7,7 @@
 
 <title>AGULIBRARY — Student Account</title>
 
-<meta name="agu-auth-version" content="20260906-visibility-fix">
+<meta name="agu-auth-version" content="20261231-education-class-signup">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -621,6 +621,23 @@ Female
 
 </select>
 
+<label for="educationLevel">
+Education level
+</label>
+<select id="educationLevel" required>
+<option value="" selected disabled>Select education level</option>
+<option value="Primary">Primary School</option>
+<option value="Junior Secondary">Junior Secondary School</option>
+<option value="Senior Secondary">Senior Secondary School</option>
+<option value="Tertiary / University">Tertiary / University</option>
+</select>
+
+<label for="classLevel">
+Current class / level
+</label>
+<select id="classLevel" required disabled>
+<option value="" selected disabled>Select education level first</option>
+</select>
 
 <label for="registerPhone">
 Phone number
@@ -1244,6 +1261,29 @@ const JUST_LOGGED_IN_KEY =
 
 const AUTHORIZED_ENTRY_KEY =
 'AGU_AUTHORIZED_ENTRY';
+
+
+/* ---------- Education hierarchy ---------- */
+
+const educationClasses = {
+  'Primary': ['Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6'],
+  'Junior Secondary': ['JSS 1','JSS 2','JSS 3'],
+  'Senior Secondary': ['SSS 1','SSS 2','SSS 3'],
+  'Tertiary / University': ['100 Level','200 Level','300 Level','400 Level','500 Level','Postgraduate']
+};
+
+$('educationLevel').addEventListener('change', () => {
+  const level = $('educationLevel').value;
+  const classSelect = $('classLevel');
+  classSelect.innerHTML = '<option value="" selected disabled>Select your current class / level</option>';
+  (educationClasses[level] || []).forEach(value => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    classSelect.appendChild(option);
+  });
+  classSelect.disabled = !(educationClasses[level] || []).length;
+});
 
 
 /* ---------- Country codes ---------- */
@@ -1986,6 +2026,19 @@ return;
 
 }
 
+const educationLevel = $('educationLevel').value;
+const classLevel = $('classLevel').value;
+
+if(!educationLevel || !classLevel){
+
+showMessage(
+'Please select your education level and current class.',
+'error'
+);
+
+return;
+
+}
 
 if(password !== confirm){
 
@@ -2129,6 +2182,8 @@ last,
 middle,
 dob,
 gender,
+educationLevel,
+classLevel,
 email,
 phone,
 password,
@@ -2177,6 +2232,12 @@ dob,
 
 gender:
 gender,
+
+education_level:
+educationLevel,
+
+class_level:
+classLevel,
 
 full_name:[
 
@@ -2455,62 +2516,10 @@ throw emailError;
 
 
 /*
-Best-effort profile creation.
-
-Gender is intentionally NOT added here.
+The database creates the student_profiles row from the
+validated signup metadata using a SECURITY DEFINER trigger.
+Do not write protected education fields from the browser.
 */
-
-try{
-
-await supabaseClient
-.from('student_profiles')
-.upsert({
-
-user_id:
-data.user.id,
-
-email:
-saved.email,
-
-phone:
-saved.phone,
-
-first_name:
-saved.first,
-
-last_name:
-saved.last,
-
-middle_name:
-saved.middle,
-
-date_of_birth:
-saved.dob,
-
-full_name:[
-
-saved.first,
-saved.middle,
-saved.last
-
-]
-.filter(Boolean)
-.join(' ')
-
-},{
-onConflict:
-'user_id'
-});
-
-
-}catch(profileError){
-
-console.warn(
-'Profile upsert:',
-profileError
-);
-
-}
 
 
 if(saved.invitationCode){
