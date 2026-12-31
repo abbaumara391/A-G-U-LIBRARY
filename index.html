@@ -757,7 +757,7 @@ const HIERARCHY={
 }  
 };  
   
-let client=null,currentUser=null,allResources=[],flow={main:"",level:"",area:"",subject:""};  
+let client=null,currentUser=null,studentProfile=null,allResources=[],flow={main:"",level:"",area:"",subject:""};  
 const RECENT_KEY="AGU_RECENT_RESOURCES", SAVED_KEY="AGU_SAVED_RESOURCES";  
 let teacherConversation=[],supportConversation=[];  
   
@@ -788,8 +788,8 @@ async function loadSession(){
   if(currentUser){  
    let name=currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email?.split("@")[0]||"Student";  
    try{  
-    const p=await client.from("student_profiles").select("first_name,last_name").eq("id",currentUser.id).maybeSingle();  
-    if(!p.error&&p.data){const n=[p.data.first_name,p.data.last_name].filter(Boolean).join(" ").trim();if(n)name=n}  
+    const p=await client.from("student_profiles").select("first_name,last_name,education_level,class_level").eq("id",currentUser.id).maybeSingle();
+    if(!p.error&&p.data){studentProfile=p.data;const n=[p.data.first_name,p.data.last_name].filter(Boolean).join(" ").trim();if(n)name=n;setText("profileEducationLevel",p.data.education_level||"Not set");setText("profileClassLevel",p.data.class_level||"Not set")}  
    }catch(e){}  
    setText("accountName",name);setText("accountEmail",currentUser.email||"");  
     setText("heroStudentName",name);  
@@ -801,13 +801,21 @@ async function loadSession(){
  }catch(e){console.warn("Session check:",e)}  
 }  
   
-async function loadResources(){  
- if(!client)return;  
- try{  
-  const r=await client.from("resources").select("*").order("created_at",{ascending:false});  
-  if(!r.error)allResources=r.data||[];  
- }catch(e){console.warn("Resources:",e)}  
- updateStudentStats();  
+async function loadResources(){
+ if(!client)return;
+ try{
+  if(!currentUser || !studentProfile?.education_level || !studentProfile?.class_level){
+   allResources=[];
+   updateStudentStats();
+   const grid=document.getElementById("leafResourceGrid");
+   if(grid)grid.innerHTML='<div class="empty">Your education level or class is missing from your student profile. Please contact the administrator to update it before accessing learning resources.</div>';
+   return;
+  }
+  const r=await client.from("resources").select("*").order("created_at",{ascending:false});
+  if(r.error)throw r.error;
+  allResources=r.data||[];
+ }catch(e){console.warn("Resources:",e);allResources=[];}
+ updateStudentStats();
 }  
   
 function setupHierarchy(){  
