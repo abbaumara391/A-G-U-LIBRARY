@@ -956,13 +956,30 @@ async function loadResource(id){
   }
 
 
-  currentResource =
-    data;
+  // The AGULIBRARY bucket is private. Resolve the stored object path
+  // to a short-lived signed URL instead of relying on getPublicUrl().
+  const storagePath =
+    data.folder_path ||
+    data.storage_path ||
+    "";
 
+  if (storagePath) {
+    const signed = await client.storage
+      .from("agu-library")
+      .createSignedUrl(storagePath, 60 * 60);
 
-  displayResource(
-    data
-  );
+    if (signed.error || !signed.data?.signedUrl) {
+      console.error("Resource signed URL error:", signed.error);
+      showError("This resource could not be opened. Your account may not have permission to access this file.");
+      return;
+    }
+
+    data.file_url = signed.data.signedUrl;
+  }
+
+  currentResource = data;
+
+  displayResource(data);
 
 
   await checkIfSaved(
