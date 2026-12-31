@@ -438,7 +438,7 @@ overflow:hidden;
         <div><label>Email</label><strong id="infoEmail">—</strong></div>  
         <div><label>Phone Number</label><strong id="infoPhone">—</strong></div>  
         <div><label>Date of Birth</label><strong id="infoDob">—</strong></div>  
-        <div><label>Education Level</label><strong id="infoLevel">—</strong></div>  
+        <div><label>Education Level</label><strong id="infoLevel">—</strong></div>\n        <div><label>Current Class</label><strong id="infoClass">—</strong></div>\n        <div><label>Gender</label><strong id="infoGender">—</strong></div>  
         <div><label>Registration Date</label><strong id="infoCreated">—</strong></div>  
       </div>  
     </div>  
@@ -2208,27 +2208,21 @@ function populateAccountPanels(){
 if(!currentUser) return;
 
 const meta = currentUser.user_metadata || {};
+const profile = studentProfile || {};
 const name =
+profile.full_name ||
+[profile.first_name,profile.last_name].filter(Boolean).join(" ").trim() ||
 meta.full_name ||
 meta.name ||
 [meta.first_name,meta.last_name].filter(Boolean).join(" ") ||
 currentUser.email?.split("@")[0] ||
 "Student";
 
-const phone =
-meta.phone ||
-currentUser.phone ||
-"Not provided";
-
-const dob =
-meta.date_of_birth ||
-meta.dob ||
-"Not provided";
-
-const level =
-meta.education_level ||
-meta.level ||
-"Not provided";
+const phone = profile.phone || meta.phone || currentUser.phone || "Not provided";
+const dob = profile.date_of_birth || meta.date_of_birth || meta.dob || "Not provided";
+const level = profile.education_level || meta.education_level || meta.level || "Not provided";
+const classLevel = profile.class_level || meta.class_level || "Not provided";
+const gender = profile.gender || meta.gender || "Not provided";
 
 setText("heroStudentName",name);
 setText("fullProfileName",name);
@@ -2238,30 +2232,27 @@ setText("infoEmail",currentUser.email || "Not provided");
 setText("infoPhone",phone);
 setText("infoDob",dob);
 setText("infoLevel",level);
+setText("infoClass",classLevel);
+setText("infoGender",gender);
 
 const created =
-currentUser.created_at
-? new Date(currentUser.created_at).toLocaleDateString()
+profile.created_at || currentUser.created_at
+? new Date(profile.created_at || currentUser.created_at).toLocaleDateString()
 : "Not available";
-
 setText("infoCreated",created);
 
 const initials =
-name.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "AG";
-
+name.split(/\\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase() || "AG";
 setText("profileAvatar",initials);
 
 const code = makePermanentInviteCode(currentUser);
 setText("inviteCode",code);
-
 const base = new URL("register.html",window.location.href).href;
 const joiner = base.includes("?") ? "&" : "?";
 const link = base + joiner + "invitation=" + encodeURIComponent(code);
-
 const linkInput = document.getElementById("inviteLink");
 if(linkInput) linkInput.value = link;
 }
-
 function openMenu(){
 const menu = document.getElementById("accountMenu");
 const shade = document.getElementById("menuShade");
