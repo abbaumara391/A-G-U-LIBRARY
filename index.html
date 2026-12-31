@@ -332,6 +332,19 @@ overflow:hidden;
 .teacher-setup-actions .save{background:#087a4b;color:#fff}.teacher-setup-actions .later{background:#eef7f2;color:#315b46}
 @media(max-width:600px){.ai-head{min-height:66px}.ai-head img{width:42px;height:42px}.ai-panel .msg{max-width:94%;font-size:15.5px}.ai-panel .chat{padding:12px!important}.ai-panel .chat-input{padding-left:9px!important;padding-right:9px!important}.ai-panel .chat-input input{padding:10px}.ai-panel .chat-input button#teacherSend{min-width:68px;padding:0 12px}}
 
+/* Mandatory student profile completion gate */
+#aguProfileCompletionGate{position:fixed;inset:0;z-index:999999;background:rgba(4,22,16,.88);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#aguProfileCompletionGate.show{display:flex}
+#aguProfileCompletionGate .agu-completion-card{width:min(100%,620px);max-height:94vh;overflow:auto;background:#f7fbf9;border-radius:22px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.35)}
+#aguProfileCompletionGate h2{font-size:26px;margin:0 0 8px;color:#123b2d}
+#aguProfileCompletionGate p{color:#52665d;line-height:1.5;margin:0 0 16px}
+#aguProfileCompletionGate .agu-completion-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#aguProfileCompletionGate label{display:block;font-weight:700;font-size:13px;margin:8px 0 6px;color:#26483a}
+#aguProfileCompletionGate input,#aguProfileCompletionGate select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbdcd3;border-radius:10px;background:#fff;font:inherit}
+#aguProfileCompletionGate .agu-full{grid-column:1/-1}
+#aguProfileCompletionGate button{width:100%;border:0;border-radius:11px;background:#087f52;color:white;font-weight:800;padding:14px;margin-top:16px}
+#aguProfileCompletionGate .agu-gate-error{display:none;background:#fff0ef;color:#a12620;padding:10px;border-radius:9px;margin-top:12px}
+@media(max-width:520px){#aguProfileCompletionGate .agu-completion-grid{grid-template-columns:1fr}#aguProfileCompletionGate .agu-full{grid-column:auto}}
 </style>
 
 </head>  
@@ -766,6 +779,12 @@ function escAttr(v){return esc(v).replace(/`/g,"&#096;");}
 function icon(type){return ({book:"📚",digital_book:"📘",pdf:"📄",video:"🎥",image:"🖼️",photo:"🖼️",lesson:"📖",course:"🎓",document:"📄",audio:"🎧"})[String(type||"").toLowerCase()]||"📘";}  
 function setText(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}  
   
+const AGU_PROFILE_CLASSES={"Early Years":["Nursery 1","Nursery 2","Kindergarten"],"Primary":["Primary 1","Primary 2","Primary 3","Primary 4","Primary 5","Primary 6"],"Junior Secondary":["JSS 1","JSS 2","JSS 3"],"Senior Secondary":["SSS 1","SSS 2","SSS 3"],"Tertiary / University":["100 Level","200 Level","300 Level","400 Level","500 Level","Postgraduate"]};
+function aguSetCompletionClasses(level,selected){const el=document.getElementById("aguCompleteClass");if(!el)return;el.innerHTML='<option value="">Select current class / level</option>';(AGU_PROFILE_CLASSES[level]||[]).forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});el.disabled=!(AGU_PROFILE_CLASSES[level]||[]).length;if(selected)el.value=selected}
+function aguProfileIsComplete(p){return !!(p&&p.first_name?.trim()&&p.last_name?.trim()&&p.phone?.trim()&&p.date_of_birth&&p.gender&&p.education_level&&p.class_level)}
+function aguShowProfileGate(p){const gate=document.getElementById("aguProfileCompletionGate");if(!gate)return;const m=currentUser?.user_metadata||{};const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v};set("aguCompleteFirst",p?.first_name||m.first_name||"");set("aguCompleteLast",p?.last_name||m.last_name||"");set("aguCompletePhone",p?.phone||currentUser?.phone||"");set("aguCompleteDob",p?.date_of_birth||m.date_of_birth||"");set("aguCompleteGender",p?.gender||m.gender||"");set("aguCompleteLevel",p?.education_level||m.education_level||"");aguSetCompletionClasses(document.getElementById("aguCompleteLevel").value,p?.class_level||m.class_level||"");gate.classList.add("show");document.body.style.overflow="hidden"}
+function aguHideProfileGate(){document.getElementById("aguProfileCompletionGate")?.classList.remove("show");document.body.style.overflow=""}
+function setupAguProfileCompletion(){const level=document.getElementById("aguCompleteLevel");level?.addEventListener("change",()=>aguSetCompletionClasses(level.value,""));document.getElementById("aguCompletionForm")?.addEventListener("submit",async e=>{e.preventDefault();const error=document.getElementById("aguCompletionError"),button=document.getElementById("aguCompletionSave");error.style.display="none";const v={first_name:document.getElementById("aguCompleteFirst").value.trim(),last_name:document.getElementById("aguCompleteLast").value.trim(),phone:document.getElementById("aguCompletePhone").value.trim(),date_of_birth:document.getElementById("aguCompleteDob").value,gender:document.getElementById("aguCompleteGender").value,education_level:level.value,class_level:document.getElementById("aguCompleteClass").value};if(!v.class_level){error.textContent="Please select your current class.";error.style.display="block";return}button.disabled=true;button.textContent="Saving...";try{const r=await client.from("student_profiles").update({...v,full_name:[v.first_name,v.last_name].join(" "),email:currentUser.email,updated_at:new Date().toISOString()}).eq("id",currentUser.id).select("*").single();if(r.error)throw r.error;studentProfile=r.data;if(!aguProfileIsComplete(studentProfile))throw new Error("The profile was saved but still appears incomplete. Please contact the administrator.");aguHideProfileGate();setText("profileName",studentProfile.full_name);setText("heroStudentName",studentProfile.full_name);await loadResources();alert("Your student profile is complete. Welcome to AGULIBRARY!")}catch(err){console.error("Mandatory profile completion:",err);error.textContent=err.message||"Unable to save your profile. Please try again.";error.style.display="block"}finally{button.disabled=false;button.textContent="Save profile and continue"}})}
 async function init(){  
  setText("year",new Date().getFullYear());  
  try{client=typeof getSupabase==="function"?getSupabase():null}catch(e){client=null}  
@@ -774,7 +793,9 @@ async function init(){
  // against scripts/caches that bypass the preflight gate.  
  if(client && !(await enforceWebsiteLogin())) return;  
   
- if(client) await loadSession();  
+ if(client) await loadSession();
+ setupAguProfileCompletion();
+ if(currentUser && !aguProfileIsComplete(studentProfile)){aguShowProfileGate(studentProfile);return;}
  await loadResources();  
  setupHierarchy();  
  setupExamRegistrationFlow();  
@@ -1862,7 +1883,8 @@ function showPermanentCertificate(name,examTitle,result,cert){
 function printCertificate(){  
   const area=document.getElementById("certificateArea");if(!area)return;  
   const w=window.open("","_blank","noopener,noreferrer");if(!w){alert("Please allow pop-ups to print the certificate.");return}  
-  w.document.write(`<!doctype html><html><head><title>AGULIBRARY Certificate</title><style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:40px;color:#17352a}.certificate{border:7px double #087a4b;border-radius:4px;padding:60px 40px;text-align:center;max-width:850px;margin:auto}.eyebrow{color:#087a4b;font-size:12px;font-weight:900;letter-spacing:3px}.certificate h2{color:#087a4b;font-size:34px}.certificate h3{font-size:25px}.certificate p{line-height:1.7;color:#526a60}@media print{body{padding:0}}</style></head><body><div class="certificate">${area.innerHTML}</div><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();  }
+  w.document.write(`<!doctype html><html><head><title>AGULIBRARY Certificate</title><style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:40px;color:#17352a}.certificate{border:7px double #087a4b;border-radius:4px;padding:60px 40px;text-align:center;max-width:850px;margin:auto}.eyebrow{color:#087a4b;font-size:12px;font-weight:900;letter-spacing:3px}.certificate h2{color:#087a4b;font-size:34px}.certificate h3{font-size:25px}.certificate p{line-height:1.7;color:#526a60}@media print{body{padding:0}}</style></head><body><div class="certificate">${area.innerHTML}</div><script>window.onload=()=>window.print()<\/script><div id="aguProfileCompletionGate" role="dialog" aria-modal="true" aria-labelledby="aguCompletionTitle"><div class="agu-completion-card"><div class="eyebrow">AGULIBRARY ACCOUNT REQUIREMENT</div><h2 id="aguCompletionTitle">Complete your student profile</h2><p>Your profile is incomplete. Complete the required information below to continue to your learning dashboard. Your existing account and login credentials will remain unchanged.</p><form id="aguCompletionForm"><div class="agu-completion-grid"><div><label for="aguCompleteFirst">First name</label><input id="aguCompleteFirst" required autocomplete="given-name"></div><div><label for="aguCompleteLast">Last name</label><input id="aguCompleteLast" required autocomplete="family-name"></div><div><label for="aguCompletePhone">Phone number (include country code)</label><input id="aguCompletePhone" required type="tel" placeholder="+234..." autocomplete="tel"></div><div><label for="aguCompleteDob">Date of birth</label><input id="aguCompleteDob" required type="date" autocomplete="bday"></div><div><label for="aguCompleteGender">Gender</label><select id="aguCompleteGender" required><option value="">Select gender</option><option>Male</option><option>Female</option></select></div><div><label for="aguCompleteLevel">Education level</label><select id="aguCompleteLevel" required><option value="">Select education level</option><option value="Early Years">Early Years</option><option value="Primary">Primary School</option><option value="Junior Secondary">Junior Secondary School</option><option value="Senior Secondary">Senior Secondary School</option><option value="Tertiary / University">Tertiary / University</option></select></div><div class="agu-full"><label for="aguCompleteClass">Current class / level</label><select id="aguCompleteClass" required disabled><option value="">Select education level first</option></select></div></div><div id="aguCompletionError" class="agu-gate-error" role="alert"></div><button id="aguCompletionSave" type="submit">Save profile and continue</button></form></div></div>
+</body></html>`);w.document.close();  }
 
 function setupExamUI(){
 setupExamRegistrationHierarchy();
