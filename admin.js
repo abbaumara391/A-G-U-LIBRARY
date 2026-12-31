@@ -754,6 +754,9 @@ $("digitalBookFields");
 const file =
 $("file");
 
+const digitalFile =
+$("digitalBookFiles");
+
 if (!type) return;
 
 const isDigital =
@@ -770,10 +773,12 @@ isDigital
 );
 
 if (file) {
+  file.required = !isDigital;
+}
 
-file.required =  
-  !isDigital;
-
+// The hidden digital-book input must not block normal uploads.
+if (digitalFile) {
+  digitalFile.required = isDigital;
 }
 
 if (
