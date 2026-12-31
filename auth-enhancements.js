@@ -1,4 +1,4 @@
-/* AGULIBRARY AUTH SAFE ENHANCEMENT
+/* A G U LIBRARY AUTH SAFE ENHANCEMENT
    Drop-in script for the existing auth page.
    It does not replace the existing login/registration logic.
 */
